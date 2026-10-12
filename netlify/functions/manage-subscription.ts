@@ -94,6 +94,43 @@ export const handler: Handler = async (event) => {
             return { statusCode: 200, headers, body: JSON.stringify({ immediate: true }) };
         }
 
+        // Cambiar de un plan pagado a otro (ej. Pro -> Gold) sin una segunda
+        // suscripcion: el plan cambia ahora y desde la proxima renovacion se cobra
+        // el precio nuevo (sin prorrateo). Antes se creaba otra suscripcion y la
+        // anterior seguia cobrando.
+        if (action === 'change_plan') {
+            const { planId: newPlanId, billingPeriod } = JSON.parse(event.body || '{}');
+            if (!subscriptionId || !stripe) return { statusCode: 400, headers, body: JSON.stringify({ error: 'No hay una suscripción para cambiar.' }) };
+            if (!newPlanId || newPlanId === FREE_PLAN_ID) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Plan inválido.' }) };
+            const planSnap = await adminDb.collection('config_plans').doc(newPlanId).get();
+            const period = billingPeriod === 'annual' ? 'annual' : 'monthly';
+            const priceId = period === 'annual' ? planSnap.data()?.stripePriceIdAnnual : planSnap.data()?.stripePriceIdMonthly;
+            if (!planSnap.exists || !priceId) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Ese plan no está disponible para contratar.' }) };
+
+            const current = await stripe.subscriptions.retrieve(subscriptionId);
+            const itemId = current.items.data[0]?.id;
+            if (!itemId) return { statusCode: 500, headers, body: JSON.stringify({ error: 'No se pudo leer tu suscripción.' }) };
+            const updated = await stripe.subscriptions.update(subscriptionId, {
+                items: [{ id: itemId, price: priceId }],
+                proration_behavior: 'none',
+                cancel_at_period_end: false,
+                metadata: { userId: companyId, planId: newPlanId, billingPeriod: period },
+            });
+            const currentPeriodEnd = periodEndIso(updated);
+            await companyRef.set({
+                subscription: {
+                    ...(await planSubscriptionFields(newPlanId)),
+                    status: 'active',
+                    billingPeriod: period,
+                    previousPlanId: planId,
+                    planChangedAt: new Date().toISOString(),
+                    cancelAtPeriodEnd: false,
+                    currentPeriodEnd,
+                },
+            }, { merge: true });
+            return { statusCode: 200, headers, body: JSON.stringify({ changed: true, currentPeriodEnd }) };
+        }
+
         if (action === 'resume') {
             if (!subscriptionId || !stripe) return { statusCode: 400, headers, body: JSON.stringify({ error: 'No hay una suscripción para reactivar.' }) };
             const s = await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: false });

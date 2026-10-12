@@ -152,6 +152,33 @@ export default function PricingScreen() {
         // Plan gratuito: bajar desde un plan pagado (no pasa por Stripe Checkout)
         if (planName === 'Freemium' || priceInSoles === 0) return handleDowngradeToFree();
 
+        // Ya paga un plan por Stripe: se cambia esa misma suscripcion (no se crea
+        // otra). El plan cambia ahora; el precio nuevo se cobra en la renovacion.
+        if (subStatus?.isPaidPlan && !subStatus.perpetual) {
+            const renewal = formatDate(subStatus.currentPeriodEnd);
+            const message = `Cambiar de ${currentPlanName || 'tu plan'} a ${planName}\n\nEl cambio es inmediato. No se te cobra nada hoy: desde tu próxima renovación${renewal ? ` (${renewal})` : ''} se cobrará ${planName} en lugar de tu plan actual.`;
+            if (!confirmAction(message)) return;
+            setChangingPlan(true);
+            try {
+                const companyId = await getEffectiveCompanyId(auth.currentUser.uid);
+                const idToken = await auth.currentUser.getIdToken();
+                const res = await fetch('/.netlify/functions/manage-subscription', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'change_plan', idToken, companyId, planId, billingPeriod }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'No se pudo cambiar el plan');
+                alert(`Listo: ya tienes el plan ${planName}.`);
+                await loadSubscriptionStatus();
+            } catch (e: any) {
+                alert(`Error: ${e.message}`);
+            } finally {
+                setChangingPlan(false);
+            }
+            return;
+        }
+
         setLoading(true);
         try {
             const companyId = await getEffectiveCompanyId(auth.currentUser.uid);
@@ -296,7 +323,7 @@ export default function PricingScreen() {
                                     style={{ opacity: isComingSoon ? 0.6 : 1 }}
                                 >
                                     <View style={[styles.buttonPro, { backgroundColor: isComingSoon ? '#9CA3AF' : (isRecommended ? '#4F46E5' : '#111827') }]}>
-                                        <Text style={styles.buttonProText}>{isComingSoon ? 'Próximamente' : (isFreeCard ? (subStatus?.isPaidPlan ? (changingPlan ? 'Cambiando...' : 'Cambiar a Freemium') : 'Empezar Gratis') : 'Contratar')}</Text>
+                                        <Text style={styles.buttonProText}>{isComingSoon ? 'Próximamente' : (isFreeCard ? (subStatus?.isPaidPlan ? (changingPlan ? 'Cambiando...' : 'Cambiar a Freemium') : 'Empezar Gratis') : (subStatus?.isPaidPlan && !subStatus.perpetual ? 'Cambiar a este plan' : 'Contratar'))}</Text>
                                     </View>
                                 </TouchableOpacity>
                             )}
