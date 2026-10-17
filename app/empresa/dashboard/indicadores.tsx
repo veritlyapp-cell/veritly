@@ -310,7 +310,12 @@ export default function IndicadoresDashboard() {
     // ===== COMPUTE METRICS from filtered data =====
     const metrics: DashboardMetrics = useMemo(() => {
         const candidates = filteredCandidates;
-        const jobIds = new Set(candidates.map(c => c.jobId));
+        // Vacantes del filtro (estado y vacante elegida), tengan o no candidatos.
+        // Antes se contaban solo las que tenian candidatos: con 3 activas y 1
+        // con postulantes, la tarjeta decia 1.
+        const jobsInScope = allJobs.filter(j =>
+            (statusFilter === 'all' || (statusFilter === 'active') === (j.status !== 'Closed')) &&
+            (selectedJobId === 'all' || j.id === selectedJobId));
 
         let totalMatchScore = 0;
         let scoredCount = 0;
@@ -388,7 +393,7 @@ export default function IndicadoresDashboard() {
             .slice(0, 6);
 
         return {
-            totalJobs: jobIds.size,
+            totalJobs: jobsInScope.length,
             totalCandidates: candidates.length,
             avgMatchScore: scoredCount > 0 ? Math.round(totalMatchScore / scoredCount) : 0,
             globalStatusCounts,
@@ -403,7 +408,7 @@ export default function IndicadoresDashboard() {
             topCandidateScore: topScore,
             globalAvgSalaryExpectation: scoredCount > 0 ? Math.round(totalMatchScore / scoredCount) : 0, // Placeholder for actual calc below
         };
-    }, [filteredCandidates]);
+    }, [filteredCandidates, allJobs, statusFilter, selectedJobId]);
 
     // ===== JOB DETAIL LIST: buscador + "ver todas" para no listar cientos de vacantes de golpe =====
     const visibleJobDetails = useMemo(() => {
