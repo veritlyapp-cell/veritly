@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { setStringAsync } from 'expo-clipboard';
 import { addDoc, collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, increment, query, updateDoc, where } from 'firebase/firestore';
-import { Briefcase, LogOut, Pencil, Plus, Trash2, Activity, Zap, TrendingUp, CreditCard, Link as LinkIcon, Power, Linkedin, QrCode, RotateCw, UserCog, CopyPlus } from 'lucide-react-native';
+import { Briefcase, LogOut, Pencil, Plus, Trash2, Activity, Zap, TrendingUp, CreditCard, Link as LinkIcon, Power, Linkedin, QrCode, RotateCw, UserCog, CopyPlus, MoreHorizontal, Share2, Users } from 'lucide-react-native';
 import ShareJobModal from '../../../components/ShareJobModal';
 import { jobLinkUrl } from '../../../utils/publicLinks';
 import { formatJobLocation } from '../../../utils/jobLocation';
@@ -61,6 +61,7 @@ export default function CompanyJobs() {
     // Vacante abierta en la ventana "Link / QR" (null = cerrada)
     const [shareJob, setShareJob] = useState<any | null>(null);
     const [companySlug, setCompanySlug] = useState('');
+    const [actionsJob, setActionsJob] = useState<any | null>(null); // menu "Mas acciones"
     const [refreshing, setRefreshing] = useState(false);
     const [loading, setLoading] = useState(true);
     const [checkingProfile, setCheckingProfile] = useState(true);
@@ -127,7 +128,7 @@ export default function CompanyJobs() {
                 paddingVertical: 10
             }}>
                 <ActivityIndicator size="small" color="#4F46E5" />
-                <Text style={{ fontSize: 10, color: '#4B5563', marginTop: 4 }}>
+                <Text style={{ fontSize: 12, color: '#4B5563', marginTop: 4 }}>
                     {refreshing ? "Actualizando..." : (pullDistance > 45 ? "Suelta para actualizar" : "Desliza para actualizar")}
                 </Text>
             </View>
@@ -303,6 +304,34 @@ export default function CompanyJobs() {
 
     const confirmWeb = (message: string) => (Platform.OS === 'web' ? window.confirm(message) : true);
 
+    // Copiar y compartir necesitan el link de postulacion habilitado
+    const requireExternal = (job: any) => {
+        if (job.isExternal) return true;
+        Alert.alert("Link no habilitado", "Esta vacante es de uso interno. Edita el puesto y activa la opción 'Habilitar Link de Postulación' para compartirla.");
+        return false;
+    };
+
+    const copyJobLink = async (job: any) => {
+        if (!requireExternal(job)) return;
+        const shortUrl = await getShortJobUrl(job);
+        await setStringAsync(shortUrl);
+        Alert.alert("Copiado", "Enlace de vacante copiado al portapapeles.");
+    };
+
+    const shareOnLinkedIn = async (job: any) => {
+        if (!requireExternal(job)) return;
+        const shareUrl = await getShortJobUrl(job);
+        const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+        if (Platform.OS === 'web') {
+            window.open(linkedinUrl, '_blank');
+        } else {
+            Linking.openURL(linkedinUrl).catch(err => {
+                console.error("Error opening URL:", err);
+                Share.share({ message: `¡Estamos contratando! Postula aquí: ${shareUrl}` });
+            });
+        }
+    };
+
     // Republicar: la misma vacante vuelve a estar activa 60 dias con fecha de hoy
     // ("Publicada hoy"), con todos los postulantes que ya tenia
     const republishJob = async (job: any) => {
@@ -422,7 +451,7 @@ export default function CompanyJobs() {
                             onPress={() => setAssigningJob({ id: item.id, jobTitle: item.jobTitle })}
                         >
                             <UserCog color="#4F46E5" size={13} />
-                            <Text style={{ color: '#4F46E5', fontSize: 11, fontWeight: '600' }}>
+                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: '600' }}>
                                 {item.assignedTo
                                     ? (recruiters.find(r => r.uid === item.assignedTo)?.name || 'Asignado')
                                     : 'Sin asignar'}
@@ -444,9 +473,11 @@ export default function CompanyJobs() {
                 </TouchableOpacity>
             </View>
 
-            <View style={{ flexDirection: 'row', marginTop: 15, justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 15 }}>
-                <TouchableOpacity style={[styles.actionButton, { flex: 1, minWidth: 140 }]} onPress={() => router.push(`/empresa/job/${item.id}`)}>
-                    <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 12 }}>VER CANDIDATOS</Text>
+            {/* Acciones: las 3 de uso diario a la vista; el resto en el menu "Mas" */}
+            <View style={styles.actionsRow}>
+                <TouchableOpacity style={[styles.actionButton, { flex: 1, minWidth: 160 }]} onPress={() => router.push(`/empresa/job/${item.id}`)}>
+                    <Users color="white" size={16} />
+                    <Text style={styles.actionButtonText}>Ver candidatos</Text>
                     {item.candidateCount > 0 && (
                         <View style={styles.candidateBadge}>
                             <Text style={styles.candidateBadgeText}>{item.candidateCount}</Text>
@@ -454,120 +485,31 @@ export default function CompanyJobs() {
                     )}
                 </TouchableOpacity>
 
-                <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end', flex: 1 }}>
-                    <TooltipWrapper title={item.isExternal ? "Copiar enlace de postulación" : "Habilita el link de postulación en Editar para copiar"}>
-                        <TouchableOpacity
-                            style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }, !item.isExternal && { opacity: 0.5 }]}
-                            onPress={async () => {
-                                if (!item.isExternal) {
-                                    Alert.alert(
-                                        "Link no habilitado", 
-                                        "Esta vacante es de uso interno. Para poder copiar su enlace de postulación y compartirlo, primero edita el puesto y activa la opción 'Habilitar Link de Postulación'."
-                                    );
-                                    return;
-                                }
-                                const shortUrl = await getShortJobUrl(item);
-                                await setStringAsync(shortUrl);
-                                Alert.alert("Copiado", "Enlace de vacante copiado al portapapeles.");
-                            }}
-                        >
-                            <LinkIcon color={item.isExternal ? "#3b82f6" : "#64748b"} size={20} />
-                            <Text style={{ color: item.isExternal ? '#3b82f6' : '#64748b', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>COPIAR</Text>
-                        </TouchableOpacity>
-                    </TooltipWrapper>
+                <TooltipWrapper title={item.isExternal ? "Link corto y código QR" : "Habilita el link de postulación en Editar para compartir"}>
+                    <TouchableOpacity
+                        style={[styles.secondaryButton, !item.isExternal && { opacity: 0.5 }]}
+                        onPress={() => requireExternal(item) && setShareJob(item)}
+                    >
+                        <Share2 color="#4F46E5" size={16} />
+                        <Text style={styles.secondaryButtonText}>Compartir</Text>
+                    </TouchableOpacity>
+                </TooltipWrapper>
 
-                    <TooltipWrapper title={item.isExternal ? "Link corto personalizado y código QR para imágenes" : "Habilita el link de postulación en Editar para compartir"}>
-                        <TouchableOpacity
-                            style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }, !item.isExternal && { opacity: 0.5 }]}
-                            onPress={() => {
-                                if (!item.isExternal) {
-                                    Alert.alert("Link no habilitado", "Esta vacante es de uso interno. Edita el puesto y activa la opción 'Habilitar Link de Postulación'.");
-                                    return;
-                                }
-                                setShareJob(item);
-                            }}
-                        >
-                            <QrCode color={item.isExternal ? "#4F46E5" : "#64748b"} size={20} />
-                            <Text style={{ color: item.isExternal ? '#4F46E5' : '#64748b', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>LINK / QR</Text>
-                        </TouchableOpacity>
-                    </TooltipWrapper>
+                {role !== 'reclutador' && (
+                    <TouchableOpacity
+                        style={styles.secondaryButton}
+                        onPress={() => router.push({ pathname: '/empresa/dashboard/job/create', params: { id: item.id } })}
+                    >
+                        <Pencil color="#4B5563" size={16} />
+                        <Text style={[styles.secondaryButtonText, { color: '#374151' }]}>Editar</Text>
+                    </TouchableOpacity>
+                )}
 
-                    <TooltipWrapper title={item.isExternal ? "Compartir en LinkedIn" : "Habilita el link de postulación en Editar para compartir"}>
-                        <TouchableOpacity
-                            style={[styles.iconButton, { alignItems: 'center', minWidth: 50, backgroundColor: item.isExternal ? 'rgba(0, 119, 181, 0.1)' : '#F3F4F6', borderColor: item.isExternal ? 'rgba(0, 119, 181, 0.2)' : '#E5E7EB' }, !item.isExternal && { opacity: 0.5 }]}
-                            onPress={async () => {
-                                if (!item.isExternal) {
-                                    Alert.alert(
-                                        "Link no habilitado",
-                                        "Esta vacante es de uso interno. Para poder compartirla en LinkedIn y recibir postulantes, primero edita el puesto y activa la opción 'Habilitar Link de Postulación'."
-                                    );
-                                    return;
-                                }
-                                const shareUrl = await getShortJobUrl(item);
-                                const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
-                                if (Platform.OS === 'web') {
-                                    window.open(linkedinUrl, '_blank');
-                                } else {
-                                    Linking.openURL(linkedinUrl).catch(err => {
-                                        console.error("Error opening URL:", err);
-                                        Share.share({ message: `¡Estamos contratando! Postula aquí: ${shareUrl}` });
-                                    });
-                                }
-                            }}
-                        >
-                            <Linkedin color={item.isExternal ? "#0077B5" : "#64748b"} size={20} />
-                            <Text style={{ color: item.isExternal ? '#0077B5' : '#64748b', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>LINKEDIN</Text>
-                        </TouchableOpacity>
-                    </TooltipWrapper>
-
-                    {role !== 'reclutador' && (
-                        <TooltipWrapper title={`Publicar de nuevo con fecha de hoy (${JOB_ACTIVE_DAYS} días), con sus postulantes`}>
-                            <TouchableOpacity
-                                style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }]}
-                                onPress={() => republishJob(item)}
-                            >
-                                <RotateCw color="#10b981" size={20} />
-                                <Text style={{ color: '#10b981', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>REPUBLICAR</Text>
-                            </TouchableOpacity>
-                        </TooltipWrapper>
-                    )}
-
-                    {role !== 'reclutador' && (
-                        <TooltipWrapper title="Crear una vacante nueva con este aviso, sin postulantes">
-                            <TouchableOpacity
-                                style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }]}
-                                onPress={() => copyJob(item)}
-                            >
-                                <CopyPlus color="#4F46E5" size={20} />
-                                <Text style={{ color: '#4F46E5', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>COPIAR AVISO</Text>
-                            </TouchableOpacity>
-                        </TooltipWrapper>
-                    )}
-
-                    {role !== 'reclutador' && (
-                        <TooltipWrapper title="Editar vacante">
-                            <TouchableOpacity
-                                style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }]}
-                                onPress={() => router.push({ pathname: '/empresa/dashboard/job/create', params: { id: item.id } })}
-                            >
-                                <Pencil color="#94a3b8" size={20} />
-                                <Text style={{ color: '#94a3b8', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>EDITAR</Text>
-                            </TouchableOpacity>
-                        </TooltipWrapper>
-                    )}
-
-                    {role !== 'reclutador' && (
-                        <TooltipWrapper title="Eliminar vacante">
-                            <TouchableOpacity
-                                style={[styles.iconButton, { alignItems: 'center', minWidth: 50 }]}
-                                onPress={() => handleDeleteJob(item.id, item.jobTitle)}
-                            >
-                                <Trash2 color="#ef4444" size={20} />
-                                <Text style={{ color: '#ef4444', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>BORRAR</Text>
-                            </TouchableOpacity>
-                        </TooltipWrapper>
-                    )}
-                </View>
+                <TooltipWrapper title="Más acciones">
+                    <TouchableOpacity style={styles.moreButton} onPress={() => setActionsJob(item)} accessibilityLabel="Más acciones">
+                        <MoreHorizontal color="#4B5563" size={20} />
+                    </TouchableOpacity>
+                </TooltipWrapper>
             </View>
         </View>
         );
@@ -606,7 +548,7 @@ export default function CompanyJobs() {
             </View>
 
             <ScrollView 
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3b82f6" />}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4F46E5" />}
                 contentContainerStyle={[
                     { paddingBottom: 100 },
                     Platform.OS === 'web' && { maxWidth: 1100, alignSelf: 'center', width: '100%' }
@@ -684,6 +626,35 @@ export default function CompanyJobs() {
                 </View>
             </Modal>
 
+            <Modal visible={!!actionsJob} transparent animationType="fade" onRequestClose={() => setActionsJob(null)}>
+                <TouchableOpacity style={styles.sheetBackdrop} activeOpacity={1} onPress={() => setActionsJob(null)}>
+                    <View style={styles.sheet}>
+                        <Text style={styles.sheetTitle} numberOfLines={1}>{actionsJob?.jobTitle}</Text>
+                        {[
+                            { icon: <LinkIcon color="#4F46E5" size={18} />, label: 'Copiar link de postulación', onPress: () => copyJobLink(actionsJob) },
+                            { icon: <Linkedin color="#0077B5" size={18} />, label: 'Compartir en LinkedIn', onPress: () => shareOnLinkedIn(actionsJob) },
+                            ...(role !== 'reclutador' ? [
+                                { icon: <RotateCw color="#059669" size={18} />, label: `Republicar (${JOB_ACTIVE_DAYS} días, mismos postulantes)`, onPress: () => republishJob(actionsJob) },
+                                { icon: <CopyPlus color="#4F46E5" size={18} />, label: 'Copiar aviso (vacante nueva)', onPress: () => copyJob(actionsJob) },
+                                { icon: <Trash2 color="#DC2626" size={18} />, label: 'Eliminar vacante', danger: true, onPress: () => handleDeleteJob(actionsJob.id, actionsJob.jobTitle) },
+                            ] : []),
+                        ].map((opt: any) => (
+                            <TouchableOpacity
+                                key={opt.label}
+                                style={styles.sheetItem}
+                                onPress={() => { const job = actionsJob; setActionsJob(null); if (job) opt.onPress(); }}
+                            >
+                                {opt.icon}
+                                <Text style={[styles.sheetItemText, opt.danger && { color: '#DC2626' }]}>{opt.label}</Text>
+                            </TouchableOpacity>
+                        ))}
+                        <TouchableOpacity style={styles.sheetCancel} onPress={() => setActionsJob(null)}>
+                            <Text style={styles.sheetCancelText}>Cancelar</Text>
+                        </TouchableOpacity>
+                    </View>
+                </TouchableOpacity>
+            </Modal>
+
             <ShareJobModal
                 visible={!!shareJob}
                 onClose={() => setShareJob(null)}
@@ -722,10 +693,22 @@ const styles = StyleSheet.create({
     jobTitle: { color: '#111827', fontSize: 17, fontWeight: '700', marginBottom: 4 },
     jobMeta: { color: '#6B7280', fontSize: 13 },
     statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-    statusText: { fontSize: 11, fontWeight: '700' },
-    actionButton: { backgroundColor: '#4F46E5', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
+    statusText: { fontSize: 12, fontWeight: '700' },
+    actionsRow: { flexDirection: 'row', marginTop: 15, alignItems: 'center', flexWrap: 'wrap', gap: 10 },
+    actionButton: { backgroundColor: '#4F46E5', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+    actionButtonText: { color: 'white', fontWeight: '700', fontSize: 14 },
+    secondaryButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+    secondaryButtonText: { color: '#4F46E5', fontWeight: '600', fontSize: 14 },
+    moreButton: { paddingHorizontal: 10, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+    sheetBackdrop: { flex: 1, backgroundColor: 'rgba(17, 24, 39, 0.45)', justifyContent: 'center', alignItems: 'center', padding: 16 },
+    sheet: { width: '100%', maxWidth: 420, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 8 },
+    sheetTitle: { fontSize: 15, fontWeight: '700', color: '#111827', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
+    sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, borderRadius: 10 },
+    sheetItemText: { fontSize: 15, color: '#1F2937' },
+    sheetCancel: { alignItems: 'center', paddingVertical: 12, marginTop: 4, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
+    sheetCancelText: { fontSize: 15, fontWeight: '600', color: '#6B7280' },
     candidateBadge: { backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, minWidth: 24, alignItems: 'center' },
-    candidateBadgeText: { color: '#4F46E5', fontSize: 11, fontWeight: '800' },
+    candidateBadgeText: { color: '#4F46E5', fontSize: 12, fontWeight: '800' },
     iconButton: { padding: 8, backgroundColor: '#F3F4F6', borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB' },
 
     // Dashboard Styles (unused but kept)

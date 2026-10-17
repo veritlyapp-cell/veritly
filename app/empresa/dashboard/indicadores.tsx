@@ -184,7 +184,7 @@ export default function IndicadoresDashboard() {
                 paddingVertical: 10
             }}>
                 <ActivityIndicator size="small" color="#4F46E5" />
-                <Text style={{ fontSize: 10, color: '#4B5563', marginTop: 4 }}>
+                <Text style={{ fontSize: 12, color: '#4B5563', marginTop: 4 }}>
                     {refreshing ? "Actualizando..." : (pullDistance > 45 ? "Suelta para actualizar" : "Desliza para actualizar")}
                 </Text>
             </View>
@@ -483,7 +483,7 @@ export default function IndicadoresDashboard() {
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
             <ScrollView
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} tintColor="#3b82f6" />}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} tintColor="#4F46E5" />}
                 contentContainerStyle={[
                     styles.scrollContent,
                     Platform.OS === 'web' && { maxWidth: 1100, alignSelf: 'center' as any, width: '100%' }
@@ -519,8 +519,8 @@ export default function IndicadoresDashboard() {
                             style={[styles.filterToggle, hasActiveFilters && styles.filterToggleActive]}
                             onPress={() => setShowFilters(!showFilters)}
                         >
-                            <Filter color={hasActiveFilters ? '#38bdf8' : '#94a3b8'} size={16} />
-                            <Text style={[styles.filterToggleText, hasActiveFilters && { color: '#38bdf8' }]}>
+                            <Filter color={hasActiveFilters ? '#4F46E5' : '#94a3b8'} size={16} />
+                            <Text style={[styles.filterToggleText, hasActiveFilters && { color: '#4F46E5' }]}>
                                 Filtros{hasActiveFilters ? ' ●' : ''}
                             </Text>
                         </TouchableOpacity>
@@ -693,8 +693,8 @@ export default function IndicadoresDashboard() {
 
                 {/* ===== KPI CARDS ===== */}
                 <View style={styles.kpiRow}>
-                    <View style={[styles.kpiCard, { borderLeftColor: '#3b82f6' }]}>
-                        <Briefcase color="#3b82f6" size={22} />
+                    <View style={[styles.kpiCard, { borderLeftColor: '#4F46E5' }]}>
+                        <Briefcase color="#4F46E5" size={22} />
                         <Text style={styles.kpiValue}>{metrics.totalJobs}</Text>
                         <Text style={styles.kpiLabel}>Vacantes</Text>
                     </View>
@@ -729,7 +729,7 @@ export default function IndicadoresDashboard() {
                 {/* ===== PIPELINE FUNNEL ===== */}
                 <View style={styles.section}>
                     <View style={styles.sectionHeader}>
-                        <BarChart3 color="#38bdf8" size={20} />
+                        <BarChart3 color="#4F46E5" size={20} />
                         <Text style={styles.sectionTitle}>Embudo de Pipeline</Text>
                     </View>
                     {PIPELINE_STATUSES.map(status => {
@@ -791,7 +791,7 @@ export default function IndicadoresDashboard() {
                             <Text style={styles.sourceLabel}>LinkedIn Sourcing</Text>
                         </View>
                         <View style={styles.sourceCard}>
-                            <Users color="#3b82f6" size={24} />
+                            <Users color="#4F46E5" size={24} />
                             <Text style={styles.sourceValue}>{metrics.cvUploaded}</Text>
                             <Text style={styles.sourceLabel}>CVs Subidos</Text>
                         </View>
@@ -839,7 +839,7 @@ export default function IndicadoresDashboard() {
                             </View>
                         </View>
                         <View style={styles.highlightCard}>
-                            <CheckCircle color="#3b82f6" size={20} />
+                            <CheckCircle color="#4F46E5" size={20} />
                             <View style={{ flex: 1, marginLeft: 12 }}>
                                 <Text style={styles.highlightValue}>{metrics.globalStatusCounts['offer'] || 0}</Text>
                                 <Text style={styles.highlightLabel}>Con Oferta</Text>
@@ -858,7 +858,7 @@ export default function IndicadoresDashboard() {
                 {/* ===== PER-JOB BREAKDOWN ===== */}
                 <View style={styles.section}>
                     <View style={styles.sectionHeader}>
-                        <Briefcase color="#38bdf8" size={20} />
+                        <Briefcase color="#4F46E5" size={20} />
                         <Text style={styles.sectionTitle}>Detalle por Vacante ({metrics.jobMetrics.length})</Text>
                     </View>
                     {metrics.jobMetrics.length > JOB_DETAIL_PREVIEW_COUNT && (
@@ -879,7 +879,7 @@ export default function IndicadoresDashboard() {
                                         <Text style={[styles.jobBreakdownBadgeText, job.jobStatus === 'Closed' && { color: '#64748b' }]}>{job.totalCandidates} cand.</Text>
                                     </View>
                                     <View style={[styles.jobStatusBadge, { backgroundColor: job.jobStatus === 'Closed' ? 'rgba(100,116,139,0.15)' : 'rgba(16,185,129,0.15)' }]}>
-                                        <Text style={{ color: job.jobStatus === 'Closed' ? '#64748b' : '#10b981', fontSize: 9, fontWeight: '800' }}>
+                                        <Text style={{ color: job.jobStatus === 'Closed' ? '#64748b' : '#10b981', fontSize: 12, fontWeight: '800' }}>
                                             {job.jobStatus === 'Closed' ? 'INACTIVA' : 'ACTIVA'}
                                         </Text>
                                     </View>
@@ -993,12 +993,12 @@ const styles = StyleSheet.create({
 
     dateRow: { flexDirection: 'row', gap: 10, marginBottom: 8 },
     dateInputWrap: { flex: 1 },
-    dateInputLabel: { color: '#9CA3AF', fontSize: 10, fontWeight: '600', marginBottom: 4 },
+    dateInputLabel: { color: '#9CA3AF', fontSize: 12, fontWeight: '600', marginBottom: 4 },
     dateInput: { backgroundColor: '#F9FAFB', color: '#111827', padding: 10, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', fontSize: 13 },
 
     quickDatesRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
     quickDateBtn: { backgroundColor: 'rgba(79, 70, 229, 0.06)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(79, 70, 229, 0.15)' },
-    quickDateText: { color: '#4F46E5', fontSize: 11, fontWeight: '600' },
+    quickDateText: { color: '#4F46E5', fontSize: 12, fontWeight: '600' },
 
     jobFilterScroll: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
     jobFilterChip: { backgroundColor: '#F9FAFB', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 200 },
@@ -1023,13 +1023,13 @@ const styles = StyleSheet.create({
     statusFilterTextActive: { color: '#4F46E5' },
 
     activeFiltersSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(79, 70, 229, 0.05)', padding: 10, borderRadius: 10, marginBottom: 14, borderWidth: 1, borderColor: 'rgba(79, 70, 229, 0.12)' },
-    activeFiltersText: { color: '#4F46E5', fontSize: 11, fontWeight: '500', flex: 1 },
+    activeFiltersText: { color: '#4F46E5', fontSize: 12, fontWeight: '500', flex: 1 },
 
     // KPI Cards
     kpiRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
     kpiCard: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 18, borderLeftWidth: 4, borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', shadowColor: '#111827', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 1 },
     kpiValue: { color: '#111827', fontSize: 28, fontWeight: '900', marginVertical: 6 },
-    kpiLabel: { color: '#6B7280', fontSize: 11, fontWeight: '600', textAlign: 'center', textTransform: 'uppercase' },
+    kpiLabel: { color: '#6B7280', fontSize: 12, fontWeight: '600', textAlign: 'center', textTransform: 'uppercase' },
 
     // Sections
     section: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: '#E5E7EB', shadowColor: '#111827', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 6, elevation: 1 },
@@ -1049,13 +1049,13 @@ const styles = StyleSheet.create({
     sourceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     sourceCard: { width: '47%' as any, backgroundColor: '#F9FAFB', borderRadius: 14, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
     sourceValue: { color: '#111827', fontSize: 24, fontWeight: '900', marginTop: 8, marginBottom: 4 },
-    sourceLabel: { color: '#6B7280', fontSize: 11, fontWeight: '600', textAlign: 'center' },
+    sourceLabel: { color: '#6B7280', fontSize: 12, fontWeight: '600', textAlign: 'center' },
 
     // Highlights
     highlightRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
     highlightCard: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#F9FAFB', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#E5E7EB' },
     highlightValue: { color: '#111827', fontSize: 20, fontWeight: '900' },
-    highlightLabel: { color: '#6B7280', fontSize: 11, fontWeight: '600' },
+    highlightLabel: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
     topCandidateCard: { backgroundColor: 'rgba(245, 158, 11, 0.06)', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.2)', marginTop: 10, alignItems: 'center' },
     topCandidateLabel: { color: '#B45309', fontSize: 12, fontWeight: '700', marginBottom: 6 },
     topCandidateName: { color: '#111827', fontSize: 16, fontWeight: '800' },
@@ -1070,25 +1070,25 @@ const styles = StyleSheet.create({
     jobBreakdownTitle: { color: '#111827', fontSize: 14, fontWeight: '700', flex: 1, marginRight: 10 },
     jobBreakdownBadges: { flexDirection: 'row', gap: 6 },
     jobBreakdownBadge: { backgroundColor: 'rgba(79, 70, 229, 0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-    jobBreakdownBadgeText: { color: '#4F46E5', fontSize: 11, fontWeight: '700' },
+    jobBreakdownBadgeText: { color: '#4F46E5', fontSize: 12, fontWeight: '700' },
     jobStatusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20 },
     jobBreakdownStats: { flexDirection: 'row', justifyContent: 'space-around' },
     jobStat: { alignItems: 'center' },
     jobStatValue: { color: '#111827', fontSize: 16, fontWeight: '800' },
-    jobStatLabel: { color: '#9CA3AF', fontSize: 10, fontWeight: '600', marginTop: 2 },
+    jobStatLabel: { color: '#9CA3AF', fontSize: 12, fontWeight: '600', marginTop: 2 },
 
     // Salary Range
     salaryRangeRow: { flexDirection: 'row', gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#E5E7EB' },
     salaryChip: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 10, padding: 10, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-    salaryChipLabel: { color: '#6B7280', fontSize: 10, fontWeight: '600', marginBottom: 4 },
+    salaryChipLabel: { color: '#6B7280', fontSize: 12, fontWeight: '600', marginBottom: 4 },
     salaryChipValue: { color: '#059669', fontSize: 15, fontWeight: '800' },
-    salaryChipRange: { color: '#9CA3AF', fontSize: 9, marginTop: 3 },
+    salaryChipRange: { color: '#9CA3AF', fontSize: 12, marginTop: 3 },
 
     // Sync
     syncButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#D97706', padding: 14, borderRadius: 12 },
     syncButtonText: { color: 'white', fontWeight: '800', fontSize: 14 },
-    syncHint: { color: '#9CA3AF', fontSize: 11, textAlign: 'center', marginTop: 8 },
+    syncHint: { color: '#9CA3AF', fontSize: 12, textAlign: 'center', marginTop: 8 },
 
     footer: { marginTop: 10, alignItems: 'center' },
-    footerText: { color: '#9CA3AF', fontSize: 11, fontWeight: '600' },
+    footerText: { color: '#9CA3AF', fontSize: 12, fontWeight: '600' },
 });

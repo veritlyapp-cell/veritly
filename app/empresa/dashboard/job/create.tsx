@@ -553,7 +553,7 @@ export default function CreateJob() {
 
             {initializing ? (
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <ActivityIndicator size="large" color="#38bdf8" />
+                    <ActivityIndicator size="large" color="#4F46E5" />
                 </View>
             ) : (
                 <ScrollView contentContainerStyle={styles.content}>
@@ -589,8 +589,8 @@ export default function CreateJob() {
                                             Alert.alert("Texto copiado", "El contenido se ha copiado al portapapeles.");
                                         }}>
                                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                                <Copy size={16} color="#38bdf8" />
-                                                <Text style={{ color: '#38bdf8', marginLeft: 5, fontSize: 12, fontWeight: 'bold' }}>COPIAR</Text>
+                                                <Copy size={16} color="#4F46E5" />
+                                                <Text style={{ color: '#4F46E5', marginLeft: 5, fontSize: 12, fontWeight: 'bold' }}>COPIAR</Text>
                                             </View>
                                         </TouchableOpacity>
                                     )}
@@ -609,7 +609,7 @@ export default function CreateJob() {
                             <TouchableOpacity style={[styles.processButton, loading && { backgroundColor: '#1e293b' }]} onPress={handleProcessAI} disabled={loading}>
                                 {loading ? (
                                     <View style={{ alignItems: 'center' }}>
-                                        <ActivityIndicator color="#38bdf8" />
+                                        <ActivityIndicator color="#4F46E5" />
                                         <Text style={{ color: '#94a3b8', marginTop: 8, fontSize: 12 }}>{loadingMessage || 'Procesando...'}</Text>
                                     </View>
                                 ) : (
@@ -622,8 +622,8 @@ export default function CreateJob() {
                                 onPress={handleUseExample}
                                 disabled={loading}
                             >
-                                <Wand2 color="#38bdf8" size={16} />
-                                <Text style={{ color: '#38bdf8', marginLeft: 8, fontSize: 13, fontWeight: 'bold' }}>
+                                <Wand2 color="#4F46E5" size={16} />
+                                <Text style={{ color: '#4F46E5', marginLeft: 8, fontSize: 13, fontWeight: 'bold' }}>
                                     O usa una vacante de ejemplo para empezar
                                 </Text>
                             </TouchableOpacity>
@@ -743,8 +743,8 @@ export default function CreateJob() {
                                         Alert.alert("Texto copiado", "La descripción optimizada se ha copiado al portapapeles.");
                                     }}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                            <Copy size={16} color="#38bdf8" />
-                                            <Text style={{ color: '#38bdf8', marginLeft: 5, fontSize: 12, fontWeight: 'bold' }}>COPIAR</Text>
+                                            <Copy size={16} color="#4F46E5" />
+                                            <Text style={{ color: '#4F46E5', marginLeft: 5, fontSize: 12, fontWeight: 'bold' }}>COPIAR</Text>
                                         </View>
                                     </TouchableOpacity>
                                 </View>
@@ -757,10 +757,10 @@ export default function CreateJob() {
                                 />
 
                                 {/* --- GESTIÓN DE POSTULACIÓN --- */}
-                                <View style={{ marginTop: 30, padding: 20, backgroundColor: '#0f172a', borderRadius: 12, borderWidth: 1, borderColor: '#3b82f6' }}>
+                                <View style={{ marginTop: 30, padding: 20, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB' }}>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 15 }}>
-                                        <Settings color="#38bdf8" size={20} />
-                                        <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16, marginLeft: 10 }}>Configuración de Recepción</Text>
+                                        <Settings color="#4F46E5" size={20} />
+                                        <Text style={{ color: '#111827', fontWeight: 'bold', fontSize: 16, marginLeft: 10 }}>Configuración de Recepción</Text>
                                     </View>
 
                                     <TouchableOpacity 
@@ -776,37 +776,37 @@ export default function CreateJob() {
                                         }}
                                     >
                                         <View style={{ flex: 1 }}>
-                                            <Text style={{ color: 'white', fontWeight: 'bold' }}>Habilitar Link de Postulación</Text>
-                                            <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 4 }}>Creará un formulario web para que los candidatos postulen directamente a Veritly.</Text>
+                                            <Text style={{ color: '#111827', fontWeight: 'bold' }}>Habilitar Link de Postulación</Text>
+                                            <Text style={{ color: '#6B7280', fontSize: 12, marginTop: 4 }}>Creará un formulario web para que los candidatos postulen directamente a Veritly.</Text>
                                         </View>
-                                        <View style={[styles.switchToggle, jobData?.isExternal ? { backgroundColor: '#3b82f6', alignItems: 'flex-end' } : { backgroundColor: '#334155', alignItems: 'flex-start' }]}>
+                                        <View style={[styles.switchToggle, jobData?.isExternal ? { backgroundColor: '#4F46E5', alignItems: 'flex-end' } : { backgroundColor: '#E5E7EB', alignItems: 'flex-start' }]}>
                                             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: 'white' }} />
                                         </View>
                                     </TouchableOpacity>
 
                                     {jobData?.isExternal && (
-                                        <View style={{ marginTop: 20, backgroundColor: '#1e293b', padding: 15, borderRadius: 8 }}>
+                                        <View style={{ marginTop: 20, backgroundColor: '#F3F4F6', padding: 15, borderRadius: 8 }}>
 
                                             {/* --- PAGINA DE EMPLEOS: Gold elige; el resto sale siempre (menos confidenciales) --- */}
                                             {isGold && !jobData.isConfidential ? (
                                                 <TouchableOpacity
-                                                    style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 20 }}
+                                                    style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 20 }}
                                                     onPress={() => setJobData({ ...jobData, hideOnJobsPage: !jobData?.hideOnJobsPage })}
                                                 >
                                                     <View style={{ flex: 1 }}>
-                                                        <Text style={{ color: 'white', fontWeight: 'bold' }}>Mostrar en mi Página de Empleos</Text>
-                                                        <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 4 }}>
+                                                        <Text style={{ color: '#111827', fontWeight: 'bold' }}>Mostrar en mi Página de Empleos</Text>
+                                                        <Text style={{ color: '#6B7280', fontSize: 12, marginTop: 4 }}>
                                                             Con tu plan Gold eliges qué vacantes aparecen en tu página pública.
                                                         </Text>
                                                     </View>
-                                                    <View style={[styles.switchToggle, !jobData?.hideOnJobsPage ? { backgroundColor: '#3b82f6', alignItems: 'flex-end' } : { backgroundColor: '#334155', alignItems: 'flex-start' }]}>
+                                                    <View style={[styles.switchToggle, !jobData?.hideOnJobsPage ? { backgroundColor: '#4F46E5', alignItems: 'flex-end' } : { backgroundColor: '#E5E7EB', alignItems: 'flex-start' }]}>
                                                         <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: 'white' }} />
                                                     </View>
                                                 </TouchableOpacity>
                                             ) : (
-                                                <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 20 }}>
-                                                    <Text style={{ color: 'white', fontWeight: 'bold' }}>Página de Empleos</Text>
-                                                    <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 4 }}>
+                                                <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 20 }}>
+                                                    <Text style={{ color: '#111827', fontWeight: 'bold' }}>Página de Empleos</Text>
+                                                    <Text style={{ color: '#6B7280', fontSize: 12, marginTop: 4 }}>
                                                         {jobData.isConfidential
                                                             ? 'Las vacantes confidenciales no aparecen en tu página de empleos.'
                                                             : 'Aparecerá automáticamente en tu página de empleos pública.'}
@@ -815,8 +815,8 @@ export default function CreateJob() {
                                             )}
 
                                             {/* --- MODALIDAD DE CONTRATACIÓN --- */}
-                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 20 }}>
-                                                <Text style={{ color: 'white', fontWeight: 'bold', marginBottom: 10 }}>Modalidad de Contratación</Text>
+                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 20 }}>
+                                                <Text style={{ color: '#111827', fontWeight: 'bold', marginBottom: 10 }}>Modalidad de Contratación</Text>
                                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                                                     {[
                                                         { value: 'tiempo_completo', label: 'Tiempo Completo' },
@@ -833,12 +833,12 @@ export default function CreateJob() {
                                                                     paddingHorizontal: 14,
                                                                     borderRadius: 20,
                                                                     borderWidth: 1,
-                                                                    borderColor: isSelected ? '#3b82f6' : '#334155',
-                                                                    backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.15)' : 'transparent',
+                                                                    borderColor: isSelected ? '#4F46E5' : '#E5E7EB',
+                                                                    backgroundColor: isSelected ? 'rgba(79, 70, 229, 0.10)' : 'transparent',
                                                                 }}
                                                                 onPress={() => setJobData({ ...jobData, employmentType: opt.value })}
                                                             >
-                                                                <Text style={{ color: isSelected ? '#3b82f6' : '#94a3b8', fontSize: 13, fontWeight: isSelected ? 'bold' : 'normal' }}>
+                                                                <Text style={{ color: isSelected ? '#4F46E5' : '#6B7280', fontSize: 13, fontWeight: isSelected ? 'bold' : 'normal' }}>
                                                                     {opt.label}
                                                                 </Text>
                                                             </TouchableOpacity>
@@ -848,7 +848,7 @@ export default function CreateJob() {
                                             </View>
 
                                             {/* --- VACANTE CONFIDENCIAL --- */}
-                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 20 }}>
+                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 20 }}>
                                                 <TouchableOpacity
                                                     style={{ flexDirection: 'row', alignItems: 'center', marginBottom: jobData.isConfidential ? 12 : 0 }}
                                                     onPress={() => setJobData({ ...jobData, isConfidential: !jobData.isConfidential })}
@@ -857,8 +857,8 @@ export default function CreateJob() {
                                                         {jobData.isConfidential && <Check size={14} color="white" />}
                                                     </View>
                                                     <View style={{ flex: 1 }}>
-                                                        <Text style={{ color: 'white', fontWeight: 'bold' }}>Publicar como Vacante Confidencial</Text>
-                                                        <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 4 }}>
+                                                        <Text style={{ color: '#111827', fontWeight: 'bold' }}>Publicar como Vacante Confidencial</Text>
+                                                        <Text style={{ color: '#6B7280', fontSize: 12, marginTop: 4 }}>
                                                             El candidato no verá el nombre ni el logo de tu empresa. No aparecerá en tu Página de Empleos.
                                                         </Text>
                                                     </View>
@@ -867,7 +867,7 @@ export default function CreateJob() {
                                                     <TextInput
                                                         style={styles.input}
                                                         placeholder='Ej. "Nuestro partner está buscando un Jefe de Atracción de Talento..."'
-                                                        placeholderTextColor="#475569"
+                                                        placeholderTextColor="#9CA3AF"
                                                         value={jobData?.confidentialLabel}
                                                         onChangeText={(t) => setJobData({ ...jobData, confidentialLabel: t })}
                                                     />
@@ -875,12 +875,12 @@ export default function CreateJob() {
                                             </View>
 
                                             {/* --- FILTRO POR PAÍSES --- */}
-                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#334155', paddingBottom: 20 }}>
+                                            <View style={{ marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 20 }}>
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-                                                    <LinkIcon color="#38bdf8" size={18} />
-                                                    <Text style={{ color: 'white', fontWeight: 'bold', marginLeft: 5 }}>Países de Selección</Text>
+                                                    <LinkIcon color="#4F46E5" size={18} />
+                                                    <Text style={{ color: '#111827', fontWeight: 'bold', marginLeft: 5 }}>Países de Selección</Text>
                                                 </View>
-                                                <Text style={{ color: '#94a3b8', fontSize: 12, marginBottom: 15 }}>
+                                                <Text style={{ color: '#6B7280', fontSize: 12, marginBottom: 15 }}>
                                                     Selecciona uno o más países de residencia válidos para la postulación. Si el candidato vive en otro país, será descartado automáticamente.
                                                 </Text>
 
@@ -890,21 +890,21 @@ export default function CreateJob() {
                                                         flexDirection: 'row', 
                                                         alignItems: 'center', 
                                                         justifyContent: 'space-between', 
-                                                        backgroundColor: '#0f172a', 
+                                                        backgroundColor: '#F9FAFB', 
                                                         borderWidth: 1, 
-                                                        borderColor: '#334155', 
+                                                        borderColor: '#E5E7EB', 
                                                         padding: 12, 
                                                         borderRadius: 8,
                                                         marginBottom: 10
                                                     }}
                                                     onPress={() => setShowCountryDropdown(!showCountryDropdown)}
                                                 >
-                                                    <Text style={{ color: '#94a3b8', fontSize: 14 }}>
+                                                    <Text style={{ color: '#6B7280', fontSize: 14 }}>
                                                         {jobData.allowedCountries?.length > 0 
                                                             ? `${jobData.allowedCountries.length} país(es) seleccionado(s)` 
                                                             : 'Seleccionar países...'}
                                                     </Text>
-                                                    <Text style={{ color: '#38bdf8', fontSize: 13, fontWeight: 'bold' }}>
+                                                    <Text style={{ color: '#4F46E5', fontSize: 13, fontWeight: 'bold' }}>
                                                         {showCountryDropdown ? '▲ Cerrar' : '▼ Seleccionar'}
                                                     </Text>
                                                 </TouchableOpacity>
@@ -913,9 +913,9 @@ export default function CreateJob() {
                                                 {showCountryDropdown && (
                                                     <View style={{ 
                                                         maxHeight: 200, 
-                                                        backgroundColor: '#0f172a', 
+                                                        backgroundColor: '#F9FAFB', 
                                                         borderWidth: 1, 
-                                                        borderColor: '#334155', 
+                                                        borderColor: '#E5E7EB', 
                                                         borderRadius: 8, 
                                                         padding: 8,
                                                         marginBottom: 15
@@ -933,7 +933,7 @@ export default function CreateJob() {
                                                                             paddingVertical: 10,
                                                                             paddingHorizontal: 12,
                                                                             borderRadius: 6,
-                                                                            backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.08)' : 'transparent'
+                                                                            backgroundColor: isSelected ? 'rgba(79, 70, 229, 0.08)' : 'transparent'
                                                                         }}
                                                                         onPress={() => {
                                                                             let countries = [...(jobData.allowedCountries || [])];
@@ -955,10 +955,10 @@ export default function CreateJob() {
                                                                             });
                                                                         }}
                                                                     >
-                                                                        <Text style={{ color: isSelected ? '#38bdf8' : '#94a3b8', fontSize: 13 }}>
+                                                                        <Text style={{ color: isSelected ? '#4F46E5' : '#6B7280', fontSize: 13 }}>
                                                                             {c.name}
                                                                         </Text>
-                                                                        {isSelected && <Check size={14} color="#38bdf8" />}
+                                                                        {isSelected && <Check size={14} color="#4F46E5" />}
                                                                     </TouchableOpacity>
                                                                 );
                                                             })}
@@ -974,16 +974,16 @@ export default function CreateJob() {
                                                             style={{ 
                                                                 flexDirection: 'row', 
                                                                 alignItems: 'center', 
-                                                                backgroundColor: 'rgba(56, 189, 248, 0.1)', 
+                                                                backgroundColor: 'rgba(79, 70, 229, 0.1)', 
                                                                 borderWidth: 1, 
-                                                                borderColor: '#38bdf8', 
+                                                                borderColor: '#4F46E5', 
                                                                 paddingVertical: 4, 
                                                                 paddingHorizontal: 10, 
                                                                 borderRadius: 16,
                                                                 gap: 6
                                                             }}
                                                         >
-                                                            <Text style={{ color: '#38bdf8', fontSize: 12, fontWeight: 'bold' }}>{countryName}</Text>
+                                                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: 'bold' }}>{countryName}</Text>
                                                             <TouchableOpacity 
                                                                 onPress={() => {
                                                                     let countries = [...(jobData.allowedCountries || [])];
@@ -1013,28 +1013,28 @@ export default function CreateJob() {
                                                     flexDirection: 'row',
                                                     alignItems: 'center',
                                                     justifyContent: 'space-between',
-                                                    backgroundColor: '#0f172a',
+                                                    backgroundColor: '#F9FAFB',
                                                     borderWidth: 1,
-                                                    borderColor: '#334155',
+                                                    borderColor: '#E5E7EB',
                                                     padding: 12,
                                                     borderRadius: 8,
                                                     marginBottom: 10
                                                 }}
                                                 onPress={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
                                             >
-                                                <Text style={{ color: 'white', fontSize: 14 }}>
+                                                <Text style={{ color: '#111827', fontSize: 14 }}>
                                                     {CURRENCY_OPTIONS.find(c => c.code === jobData.currency)?.label || 'Soles peruanos (S/)'}
                                                 </Text>
-                                                <Text style={{ color: '#38bdf8', fontSize: 13, fontWeight: 'bold' }}>
+                                                <Text style={{ color: '#4F46E5', fontSize: 13, fontWeight: 'bold' }}>
                                                     {showCurrencyDropdown ? '▲ Cerrar' : '▼ Cambiar'}
                                                 </Text>
                                             </TouchableOpacity>
                                             {showCurrencyDropdown && (
                                                 <View style={{
                                                     maxHeight: 220,
-                                                    backgroundColor: '#0f172a',
+                                                    backgroundColor: '#F9FAFB',
                                                     borderWidth: 1,
-                                                    borderColor: '#334155',
+                                                    borderColor: '#E5E7EB',
                                                     borderRadius: 8,
                                                     padding: 8,
                                                     marginBottom: 15
@@ -1052,17 +1052,17 @@ export default function CreateJob() {
                                                                         paddingVertical: 10,
                                                                         paddingHorizontal: 12,
                                                                         borderRadius: 6,
-                                                                        backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.08)' : 'transparent'
+                                                                        backgroundColor: isSelected ? 'rgba(79, 70, 229, 0.08)' : 'transparent'
                                                                     }}
                                                                     onPress={() => {
                                                                         setJobData({ ...jobData, currency: c.code });
                                                                         setShowCurrencyDropdown(false);
                                                                     }}
                                                                 >
-                                                                    <Text style={{ color: isSelected ? '#38bdf8' : '#94a3b8', fontSize: 13 }}>
+                                                                    <Text style={{ color: isSelected ? '#4F46E5' : '#6B7280', fontSize: 13 }}>
                                                                         {c.label}
                                                                     </Text>
-                                                                    {isSelected && <Check size={14} color="#38bdf8" />}
+                                                                    {isSelected && <Check size={14} color="#4F46E5" />}
                                                                 </TouchableOpacity>
                                                             );
                                                         })}
@@ -1072,7 +1072,7 @@ export default function CreateJob() {
 
                                             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
                                                 <DollarSign color="#10b981" size={18} />
-                                                <Text style={{ color: 'white', fontWeight: 'bold', marginLeft: 5 }}>Filtro Salarial Automático</Text>
+                                                <Text style={{ color: '#111827', fontWeight: 'bold', marginLeft: 5 }}>Filtro Salarial Automático</Text>
                                             </View>
 
                                             <TouchableOpacity
@@ -1082,12 +1082,12 @@ export default function CreateJob() {
                                                 <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: 1, borderColor: '#10b981', backgroundColor: jobData.discardBySalary ? '#10b981' : 'transparent', justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
                                                     {jobData.discardBySalary && <Check size={14} color="white" />}
                                                 </View>
-                                                <Text style={{ color: 'white', fontSize: 13 }}>¿Descartar automáticamente por sueldo?</Text>
+                                                <Text style={{ color: '#111827', fontSize: 13 }}>¿Descartar automáticamente por sueldo?</Text>
                                             </TouchableOpacity>
 
                                             {jobData.discardBySalary ? (
                                             <>
-                                                <Text style={{ color: '#94a3b8', fontSize: 12, marginBottom: 15 }}>
+                                                <Text style={{ color: '#6B7280', fontSize: 12, marginBottom: 15 }}>
                                                     Los candidatos cuya expectativa supere el presupuesto + tolerancia, serán movidos a "Descartados" automáticamente sin consumir créditos de IA.
                                                 </Text>
 
@@ -1095,10 +1095,10 @@ export default function CreateJob() {
                                                     style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}
                                                     onPress={() => setJobData({ ...jobData, isSalaryPublic: !jobData.isSalaryPublic })}
                                                 >
-                                                    <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: 1, borderColor: '#3b82f6', backgroundColor: jobData.isSalaryPublic ? '#3b82f6' : 'transparent', justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
+                                                    <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: 1, borderColor: '#4F46E5', backgroundColor: jobData.isSalaryPublic ? '#4F46E5' : 'transparent', justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
                                                         {jobData.isSalaryPublic && <Check size={14} color="white" />}
                                                     </View>
-                                                    <Text style={{ color: 'white', fontSize: 13 }}>Mostrar rango de sueldo al candidato (Público)</Text>
+                                                    <Text style={{ color: '#111827', fontSize: 13 }}>Mostrar rango de sueldo al candidato (Público)</Text>
                                                 </TouchableOpacity>
 
                                                 <View style={{ marginBottom: 15 }}>
@@ -1106,7 +1106,7 @@ export default function CreateJob() {
                                                     <TextInput
                                                         style={styles.input}
                                                         placeholder="Ej. 3500"
-                                                        placeholderTextColor="#475569"
+                                                        placeholderTextColor="#9CA3AF"
                                                         keyboardType="numeric"
                                                         value={jobData?.salaryBudget}
                                                         onChangeText={(t) => setJobData({ ...jobData, salaryBudget: t })}
@@ -1114,8 +1114,8 @@ export default function CreateJob() {
                                                 </View>
 
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                                                    <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '500' }}>Tolerancia en:</Text>
-                                                    <View style={{ flexDirection: 'row', backgroundColor: '#1e293b', borderRadius: 20, padding: 3 }}>
+                                                    <Text style={{ color: '#6B7280', fontSize: 12, fontWeight: '500' }}>Tolerancia en:</Text>
+                                                    <View style={{ flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 20, padding: 3 }}>
                                                         <TouchableOpacity
                                                             style={[styles.answerToggle, jobData.salaryToleranceMode !== 'amount' && styles.answerToggleActive]}
                                                             onPress={() => setJobData({ ...jobData, salaryToleranceMode: 'percent' })}
@@ -1137,7 +1137,7 @@ export default function CreateJob() {
                                                         <TextInput
                                                             style={styles.input}
                                                             placeholder={jobData.salaryToleranceMode === 'amount' ? 'Ej. 300' : '10'}
-                                                            placeholderTextColor="#475569"
+                                                            placeholderTextColor="#9CA3AF"
                                                             keyboardType="numeric"
                                                             value={jobData?.salaryToleranceDown}
                                                             onChangeText={(t) => setJobData({ ...jobData, salaryToleranceDown: t })}
@@ -1148,7 +1148,7 @@ export default function CreateJob() {
                                                         <TextInput
                                                             style={styles.input}
                                                             placeholder={jobData.salaryToleranceMode === 'amount' ? 'Ej. 300' : '10'}
-                                                            placeholderTextColor="#475569"
+                                                            placeholderTextColor="#9CA3AF"
                                                             keyboardType="numeric"
                                                             value={jobData?.salaryTolerance}
                                                             onChangeText={(t) => setJobData({ ...jobData, salaryTolerance: t })}
@@ -1164,7 +1164,7 @@ export default function CreateJob() {
                                                                 return r ? `Rango aceptado: ${jobData.currency || 'S/'} ${Math.round(r.min).toLocaleString()} - ${jobData.currency || 'S/'} ${Math.round(r.max).toLocaleString()}` : '';
                                                             })()}
                                                         </Text>
-                                                        <Text style={{ color: '#94a3b8', fontSize: 10, marginTop: 2 }}>
+                                                        <Text style={{ color: '#6B7280', fontSize: 12, marginTop: 2 }}>
                                                             Candidatos fuera de este rango serán descartados automáticamente.
                                                         </Text>
                                                     </View>
@@ -1177,35 +1177,35 @@ export default function CreateJob() {
                                             )}
 
                                             {/* --- KILLER QUESTIONS --- */}
-                                            <View style={{ marginTop: 20, borderTopWidth: 1, borderTopColor: '#334155', paddingTop: 15 }}>
+                                            <View style={{ marginTop: 20, borderTopWidth: 1, borderTopColor: '#E5E7EB', paddingTop: 15 }}>
                                                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
                                                     <View style={{ flex: 1 }}>
-                                                        <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>Preguntas Filtro (Máx {userData?.subscription?.killerQuestionsLimit || 3})</Text>
-                                                        <Text style={{ color: '#94a3b8', fontSize: 11 }}>Preguntas Sí/No que descartan automáticamente.</Text>
+                                                        <Text style={{ color: '#111827', fontWeight: 'bold', fontSize: 14 }}>Preguntas Filtro (Máx {userData?.subscription?.killerQuestionsLimit || 3})</Text>
+                                                        <Text style={{ color: '#6B7280', fontSize: 12 }}>Preguntas Sí/No que descartan automáticamente.</Text>
                                                     </View>
                                                     {(jobData?.killerQuestions?.length || 0) < (userData?.subscription?.killerQuestionsLimit || 3) && (
                                                         <TouchableOpacity 
-                                                            style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(59, 130, 246, 0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#3b82f6' }}
+                                                            style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(79, 70, 229, 0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#4F46E5' }}
                                                             onPress={() => {
                                                                 const newQs = [...(jobData?.killerQuestions || [])];
                                                                 newQs.push({ question: '', expectedAnswer: 'si' });
                                                                 setJobData({ ...jobData, killerQuestions: newQs });
                                                             }}
                                                         >
-                                                            <Plus size={14} color="#3b82f6" />
-                                                            <Text style={{ color: '#3b82f6', fontSize: 11, fontWeight: 'bold', marginLeft: 4 }}>AÑADIR</Text>
+                                                            <Plus size={14} color="#4F46E5" />
+                                                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: 'bold', marginLeft: 4 }}>AÑADIR</Text>
                                                         </TouchableOpacity>
                                                     )}
                                                 </View>
                                                 
                                                 {jobData?.killerQuestions?.map((q: any, idx: number) => {
                                                     return (
-                                                        <View key={idx} style={{ marginBottom: 15, padding: 15, backgroundColor: '#0f172a', borderRadius: 12, borderWidth: 1, borderColor: '#1e293b' }}>
+                                                        <View key={idx} style={{ marginBottom: 15, padding: 15, backgroundColor: '#F9FAFB', borderRadius: 12, borderWidth: 1, borderColor: '#F3F4F6' }}>
                                                             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                                                                 <TextInput
                                                                     style={[styles.input, { flex: 1, marginBottom: 0 }]}
                                                                     placeholder={`Escribe la pregunta filtro...`}
-                                                                    placeholderTextColor="#475569"
+                                                                    placeholderTextColor="#9CA3AF"
                                                                     value={q.question}
                                                                     onChangeText={(t) => {
                                                                         const newQs = [...(jobData?.killerQuestions || [])];
@@ -1225,8 +1225,8 @@ export default function CreateJob() {
                                                             </View>
 
                                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                                                                <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '500' }}>Tipo de pregunta:</Text>
-                                                                <View style={{ flexDirection: 'row', backgroundColor: '#1e293b', borderRadius: 20, padding: 3 }}>
+                                                                <Text style={{ color: '#6B7280', fontSize: 12, fontWeight: '500' }}>Tipo de pregunta:</Text>
+                                                                <View style={{ flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 20, padding: 3 }}>
                                                                     <TouchableOpacity
                                                                         style={[styles.answerToggle, q.type !== 'choice' && styles.answerToggleActive]}
                                                                         onPress={() => updateKillerQuestion(idx, { type: 'yesno', expectedAnswer: q.expectedAnswer || 'si' })}
@@ -1245,18 +1245,18 @@ export default function CreateJob() {
                                                             {q.type === 'choice' ? (
                                                                 <View>
                                                                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                                                                        <Text style={{ color: '#64748b', fontSize: 11, marginRight: 4, alignSelf: 'center' }}>Plantillas:</Text>
+                                                                        <Text style={{ color: '#64748b', fontSize: 12, marginRight: 4, alignSelf: 'center' }}>Plantillas:</Text>
                                                                         {KILLER_PRESETS.map((p) => (
                                                                             <TouchableOpacity
                                                                                 key={p.label}
-                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: '#334155' }}
+                                                                                style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB' }}
                                                                                 onPress={() => updateKillerQuestion(idx, { options: [...p.options], correctOptions: [] })}
                                                                             >
-                                                                                <Text style={{ color: '#94a3b8', fontSize: 11 }}>{p.label}</Text>
+                                                                                <Text style={{ color: '#6B7280', fontSize: 12 }}>{p.label}</Text>
                                                                             </TouchableOpacity>
                                                                         ))}
                                                                     </View>
-                                                                    <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 8 }}>
+                                                                    <Text style={{ color: '#6B7280', fontSize: 12, marginBottom: 8 }}>
                                                                         Marca con ✓ las respuestas que APRUEBAN. Quien elija otra opción será descartado.
                                                                     </Text>
                                                                     {(q.options || []).map((opt: string, oi: number) => {
@@ -1275,7 +1275,7 @@ export default function CreateJob() {
                                                                                 <TextInput
                                                                                     style={[styles.input, { flex: 1, marginBottom: 0 }]}
                                                                                     placeholder={`Opción ${oi + 1}`}
-                                                                                    placeholderTextColor="#475569"
+                                                                                    placeholderTextColor="#9CA3AF"
                                                                                     value={opt}
                                                                                     onChangeText={(t) => {
                                                                                         const opts = [...(q.options || [])];
@@ -1299,14 +1299,14 @@ export default function CreateJob() {
                                                                     })}
                                                                     {(q.options || []).length < 6 && (
                                                                         <TouchableOpacity onPress={() => updateKillerQuestion(idx, { options: [...(q.options || []), ''] })}>
-                                                                            <Text style={{ color: '#3b82f6', fontSize: 12, fontWeight: 'bold' }}>+ Agregar opción</Text>
+                                                                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: 'bold' }}>+ Agregar opción</Text>
                                                                         </TouchableOpacity>
                                                                     )}
                                                                 </View>
                                                             ) : (
                                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                                                                <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '500' }}>Respuesta que APRUEBA:</Text>
-                                                                <View style={{ flexDirection: 'row', backgroundColor: '#1e293b', borderRadius: 20, padding: 3 }}>
+                                                                <Text style={{ color: '#6B7280', fontSize: 12, fontWeight: '500' }}>Respuesta que APRUEBA:</Text>
+                                                                <View style={{ flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 20, padding: 3 }}>
                                                                     <TouchableOpacity 
                                                                         style={[styles.answerToggle, q.expectedAnswer === 'si' && styles.answerToggleActive]}
                                                                         onPress={() => {
@@ -1391,12 +1391,12 @@ const styles = StyleSheet.create({
     weaknessText: { color: '#DC2626', fontSize: 12, marginLeft: 10, marginBottom: 3 },
     improvementText: { color: '#4F46E5', fontSize: 12, marginLeft: 10, marginBottom: 3 },
     keywordTag: { backgroundColor: '#4F46E5', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 15 },
-    keywordTagText: { color: 'white', fontSize: 11, fontWeight: 'bold' },
+    keywordTagText: { color: 'white', fontSize: 12, fontWeight: 'bold' },
     switchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 15, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB' },
     switchContainerActive: { borderColor: '#4F46E5', backgroundColor: 'rgba(79, 70, 229, 0.05)' },
     switchToggle: { width: 50, height: 28, borderRadius: 15, justifyContent: 'center', padding: 2 },
     answerToggle: { paddingHorizontal: 15, paddingVertical: 5, borderRadius: 15 },
     answerToggleActive: { backgroundColor: '#4F46E5' },
-    answerToggleText: { color: '#9CA3AF', fontSize: 11, fontWeight: 'bold' },
+    answerToggleText: { color: '#9CA3AF', fontSize: 12, fontWeight: 'bold' },
     answerToggleTextActive: { color: 'white' }
 });

@@ -1103,7 +1103,7 @@ export default function JobDetailScreen() {
                     {!isSelectionMode && (
                         <>
                             <Text style={styles.headerSubtitle}>{candidates.length} análisis realizados</Text>
-                            <Text style={{ color: '#64748b', fontSize: 10, marginTop: 4 }}>* El Score de IA puede variar +/- 5%</Text>
+                            <Text style={{ color: '#64748b', fontSize: 12, marginTop: 4 }}>* El Score de IA puede variar +/- 5%</Text>
                         </>
                     )}
                 </View>
@@ -1116,9 +1116,9 @@ export default function JobDetailScreen() {
                         style={[styles.mainTab, activeTab === 'ranking' && styles.mainTabActive]} 
                         onPress={() => setActiveTab('ranking')}
                     >
-                        <Sparkles size={20} color={activeTab === 'ranking' ? '#3b82f6' : '#64748b'} />
+                        <Sparkles size={20} color={activeTab === 'ranking' ? '#4F46E5' : '#64748b'} />
                         <Text style={[styles.mainTabText, activeTab === 'ranking' && styles.mainTabTextActive, width < 450 && { fontSize: 13 }]}>Ranking IA</Text>
-                        <View style={[styles.countBadge, activeTab === 'ranking' && { backgroundColor: '#3b82f6' }]}>
+                        <View style={[styles.countBadge, activeTab === 'ranking' && { backgroundColor: '#4F46E5' }]}>
                             <Text style={styles.countBadgeText}>{candidates.filter(c => ['new', 'sourcing_pending', 'pending_ai'].includes(c.recruitmentStatus)).length}</Text>
                         </View>
                     </TouchableOpacity>
@@ -1129,7 +1129,7 @@ export default function JobDetailScreen() {
                             if (viewMode === 'list') setViewMode('list');
                         }}
                     >
-                        <LayoutTemplate size={20} color={activeTab === 'pipeline' ? '#3b82f6' : '#64748b'} />
+                        <LayoutTemplate size={20} color={activeTab === 'pipeline' ? '#4F46E5' : '#64748b'} />
                         <Text style={[styles.mainTabText, activeTab === 'pipeline' && styles.mainTabTextActive, width < 450 && { fontSize: 13 }]}>Pipeline ATS</Text>
                         <View style={[styles.countBadge, activeTab === 'pipeline' && { backgroundColor: '#10b981' }]}>
                             <Text style={styles.countBadgeText}>
@@ -1162,9 +1162,9 @@ export default function JobDetailScreen() {
                                     setIsSelectionMode(true);
                                 }
                             }}
-                            style={[styles.viewToggleButton, isSelectionMode && { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3b82f6' }, width < 480 && { flex: 1, alignItems: 'center' }]}
+                            style={[styles.viewToggleButton, isSelectionMode && { backgroundColor: 'rgba(79, 70, 229, 0.2)', borderColor: '#4F46E5' }, width < 480 && { flex: 1, alignItems: 'center' }]}
                         >
-                            <CheckSquare size={20} color={isSelectionMode ? '#3b82f6' : '#64748b'} />
+                            <CheckSquare size={20} color={isSelectionMode ? '#4F46E5' : '#64748b'} />
                         </TouchableOpacity>
                     </View>
                 )}
@@ -1205,7 +1205,7 @@ export default function JobDetailScreen() {
                                 style={styles.rankingActionBtn}
                             >
                                 <LinearGradient
-                                    colors={['#3b82f6', '#2563eb']}
+                                    colors={['#4F46E5', '#2563eb']}
                                     style={styles.rankingActionGradient}
                                 >
                                     <FileText size={18} color="white" />
@@ -1216,7 +1216,7 @@ export default function JobDetailScreen() {
                                 onPress={() => setShowExcelModal(true)}
                                 style={styles.rankingActionBtnSecondary}
                             >
-                                <Table size={18} color="#3b82f6" />
+                                <Table size={18} color="#4F46E5" />
                                 <Text style={styles.rankingActionTextSecondary}>Subir Excel</Text>
                             </TouchableOpacity>
                         </View>
@@ -1251,7 +1251,7 @@ export default function JobDetailScreen() {
                                     <View style={styles.cardTopRow}>
                                         {isSelectionMode && (
                                             <View style={{ marginRight: 12 }}>
-                                                {isSelected ? <CheckSquare size={20} color="#3b82f6" /> : <Square size={20} color="#64748b" />}
+                                                {isSelected ? <CheckSquare size={20} color="#4F46E5" /> : <Square size={20} color="#64748b" />}
                                             </View>
                                         )}
                                         <View style={styles.progressContainer} {...({ title: "Ranking validado bajo criterios de selección inteligente de Veritly." } as any)}>
@@ -1294,7 +1294,7 @@ export default function JobDetailScreen() {
                                                             }}
                                                         >
                                                             <Sparkles size={14} color="#8b5cf6" />
-                                                            <Text style={{ color: '#8b5cf6', fontSize: 10, fontWeight: 'bold', marginLeft: 5 }}>ANALIZAR</Text>
+                                                            <Text style={{ color: '#8b5cf6', fontSize: 12, fontWeight: 'bold', marginLeft: 5 }}>ANALIZAR</Text>
                                                         </TouchableOpacity>
                                                     </TooltipWrapper>
                                                 )}
@@ -1307,7 +1307,7 @@ export default function JobDetailScreen() {
                                                         }}
                                                     >
                                                         <FileText size={14} color="#10b981" />
-                                                        <Text style={{ color: '#10b981', fontSize: 10, fontWeight: 'bold', marginLeft: 5 }}>MOVER</Text>
+                                                        <Text style={{ color: '#10b981', fontSize: 12, fontWeight: 'bold', marginLeft: 5 }}>MOVER</Text>
                                                     </TouchableOpacity>
                                                 </TooltipWrapper>
                                                 <TooltipWrapper title="Descartar Candidato">
@@ -1386,7 +1386,7 @@ export default function JobDetailScreen() {
                                     <View style={styles.cardTopRow}>
                                         {isSelectionMode && (
                                             <View style={{ marginRight: 12 }}>
-                                                {isSelected ? <CheckSquare size={20} color="#3b82f6" /> : <Square size={20} color="#64748b" />}
+                                                {isSelected ? <CheckSquare size={20} color="#4F46E5" /> : <Square size={20} color="#64748b" />}
                                             </View>
                                         )}
                                         <View style={styles.progressContainer} {...({ title: "Ranking validado bajo criterios de selección inteligente de Veritly." } as any)}>
@@ -1428,7 +1428,7 @@ export default function JobDetailScreen() {
                                                         }}
                                                     >
                                                         <UserX size={16} color="#ef4444" />
-                                                        <Text style={{ color: '#ef4444', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>DESCARTAR</Text>
+                                                        <Text style={{ color: '#ef4444', fontSize: 12, fontWeight: 'bold', marginTop: 2 }}>DESCARTAR</Text>
                                                     </TouchableOpacity>
                                                 </TooltipWrapper>
                                                 <TooltipWrapper title="Eliminar Permanentemente">
@@ -1440,7 +1440,7 @@ export default function JobDetailScreen() {
                                                         }}
                                                     >
                                                         <Trash2 size={16} color="#ef4444" />
-                                                        <Text style={{ color: '#ef4444', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>ELIMINAR</Text>
+                                                        <Text style={{ color: '#ef4444', fontSize: 12, fontWeight: 'bold', marginTop: 2 }}>ELIMINAR</Text>
                                                     </TouchableOpacity>
                                                 </TooltipWrapper>
                                                 {item.phoneNumber && (
@@ -1453,7 +1453,7 @@ export default function JobDetailScreen() {
                                                             }}
                                                         >
                                                             <MessageSquare size={16} color="#10b981" />
-                                                            <Text style={{ color: '#10b981', fontSize: 8, fontWeight: 'bold', marginTop: 2 }}>WHATSAPP</Text>
+                                                            <Text style={{ color: '#10b981', fontSize: 12, fontWeight: 'bold', marginTop: 2 }}>WHATSAPP</Text>
                                                         </TouchableOpacity>
                                                     </TooltipWrapper>
                                                 )}
@@ -1467,7 +1467,7 @@ export default function JobDetailScreen() {
                                             }}
                                         >
                                             <ChevronRight size={18} color="#94a3b8" />
-                                            <Text style={{ color: '#94a3b8', fontSize: 9, fontWeight: 'bold', marginTop: 2 }}>VER MÁS</Text>
+                                            <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: 'bold', marginTop: 2 }}>VER MÁS</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
@@ -1521,7 +1521,7 @@ export default function JobDetailScreen() {
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
                                                     {isSelectionMode && (
                                                         <View style={{ marginRight: 8 }}>
-                                                            {isSelected ? <CheckSquare size={18} color="#3b82f6" /> : <Square size={18} color="#64748b" />}
+                                                            {isSelected ? <CheckSquare size={18} color="#4F46E5" /> : <Square size={18} color="#64748b" />}
                                                         </View>
                                                     )}
                                                     <CircularProgress percentage={candidate.matchScore} size={36} strokeWidth={3} />
@@ -1588,9 +1588,9 @@ export default function JobDetailScreen() {
                                 </TouchableOpacity>
                             </>
                         )}
-                        <TouchableOpacity style={[styles.bulkBtn, { backgroundColor: 'white', borderWidth: 1, borderColor: '#3b82f6' }]} onPress={() => setShowBccComposer(true)}>
-                            <Mail size={16} color="#3b82f6" />
-                            <Text style={[styles.bulkBtnText, { color: '#3b82f6' }]}>Correo (CCO)</Text>
+                        <TouchableOpacity style={[styles.bulkBtn, { backgroundColor: 'white', borderWidth: 1, borderColor: '#4F46E5' }]} onPress={() => setShowBccComposer(true)}>
+                            <Mail size={16} color="#4F46E5" />
+                            <Text style={[styles.bulkBtnText, { color: '#4F46E5' }]}>Correo (CCO)</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.bulkBtn, { backgroundColor: '#64748b' }]} onPress={() => { setIsSelectionMode(false); setSelectedIds([]); }}>
                             <X size={16} color="white" />
@@ -1603,7 +1603,7 @@ export default function JobDetailScreen() {
             {processing && (
                 <View style={styles.processingOverlay}>
                     <View style={styles.processingCard}>
-                        <ActivityIndicator size="large" color="#3b82f6" />
+                        <ActivityIndicator size="large" color="#4F46E5" />
                         <Text style={styles.processingTitle}>Procesando Candidatos</Text>
                         <Text style={styles.processingText}>{processingStatus || 'Analizando con IA...'}</Text>
                         <Text style={styles.processingWarning}>Por favor no cierres esta ventana</Text>
@@ -1627,7 +1627,7 @@ export default function JobDetailScreen() {
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                         <Text style={styles.modalEmail}>{selectedCandidate.email || 'Sin email'}</Text>
                                         <TouchableOpacity onPress={() => setIsEditingCandidate(!isEditingCandidate)}>
-                                            <Text style={{ color: '#3b82f6', fontSize: 12, fontWeight: 'bold' }}>
+                                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: 'bold' }}>
                                                 {isEditingCandidate ? '[ CANCELAR ]' : '[ EDITAR PERFIL ]'}
                                             </Text>
                                         </TouchableOpacity>
@@ -1744,7 +1744,7 @@ export default function JobDetailScreen() {
                             {((selectedCandidate as any).about || selectedCandidate.role) && (
                                 <View style={{ marginHorizontal: 20, marginBottom: 20, padding: 15, backgroundColor: 'rgba(66, 69, 194, 0.1)', borderRadius: 12, borderLeftWidth: 4, borderLeftColor: '#4245c2' }}>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                                        <Briefcase size={16} color="#38bdf8" />
+                                        <Briefcase size={16} color="#4F46E5" />
                                         <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>Perfil Capturado de LinkedIn</Text>
                                     </View>
                                     <Text style={{ color: '#cbd5e1', fontSize: 13, fontWeight: '600', marginBottom: 4 }}>{selectedCandidate.role}</Text>
@@ -1754,8 +1754,8 @@ export default function JobDetailScreen() {
                                     
                                     {(selectedCandidate as any).experience && (
                                         <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' }}>
-                                            <Text style={{ color: '#38bdf8', fontSize: 11, fontWeight: '800', marginBottom: 6, letterSpacing: 1 }}>EXPERIENCIA CAPTURADA</Text>
-                                            <Text style={{ color: '#94a3b8', fontSize: 11 }} numberOfLines={8}>{(selectedCandidate as any).experience}</Text>
+                                            <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: '800', marginBottom: 6, letterSpacing: 1 }}>EXPERIENCIA CAPTURADA</Text>
+                                            <Text style={{ color: '#94a3b8', fontSize: 12 }} numberOfLines={8}>{(selectedCandidate as any).experience}</Text>
                                         </View>
                                     )}
 
@@ -1788,7 +1788,7 @@ export default function JobDetailScreen() {
 
                                 {selectedCandidate.keywordsValidation && (
                                     <>
-                                        <Text style={[styles.subsectionTitle, { marginTop: 16, color: '#38bdf8' }]}>🔍 Keywords Esenciales</Text>
+                                        <Text style={[styles.subsectionTitle, { marginTop: 16, color: '#4F46E5' }]}>🔍 Keywords Esenciales</Text>
                                         <Text style={styles.kywrdText}>{selectedCandidate.keywordsValidation}</Text>
                                     </>
                                 )}
@@ -1881,14 +1881,14 @@ export default function JobDetailScreen() {
                                 <View style={{ marginHorizontal: 20, marginBottom: 20 }}>
                                     {(selectedCandidate as any).isUploading ? (
                                         <View style={{ padding: 40, alignItems: 'center', backgroundColor: '#f8fafc', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', borderStyle: 'dashed' }}>
-                                            <ActivityIndicator size="large" color="#3b82f6" />
+                                            <ActivityIndicator size="large" color="#4F46E5" />
                                             <Text style={{ marginTop: 15, color: '#475569', fontSize: 14, fontWeight: '500' }}>El documento se está asegurando en la nube...</Text>
                                             <Text style={{ marginTop: 5, color: '#94a3b8', fontSize: 12 }}>Esto puede tomar unos segundos dependiendo del tamaño.</Text>
                                         </View>
                                     ) : (cvSource.url || effectiveCvBase64) ? (
                                         <>
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                                <FileText size={18} color="#38bdf8" />
+                                                <FileText size={18} color="#4F46E5" />
                                                 <Text style={{ color: '#0F172A', fontWeight: 'bold', fontSize: 16 }}>Vista Previa del CV</Text>
                                             </View>
                                             <View style={{ height: 600, backgroundColor: '#F8FAFC', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0' }}>
@@ -1898,7 +1898,7 @@ export default function JobDetailScreen() {
                                                     if (isPreviewLoading) {
                                                         return (
                                                             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                                                                <ActivityIndicator size="large" color="#3b82f6" />
+                                                                <ActivityIndicator size="large" color="#4F46E5" />
                                                                 <Text style={{ marginTop: 10, color: '#64748b' }}>Cargando vista previa...</Text>
                                                             </View>
                                                         );
@@ -1939,15 +1939,15 @@ export default function JobDetailScreen() {
                                             </View>
                                         </>
                                     ) : ((selectedCandidate as any).experience || (selectedCandidate as any).about) ? (
-                                        <View style={{ padding: 15, backgroundColor: 'rgba(56, 189, 248, 0.05)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 1, borderColor: 'rgba(56, 189, 248, 0.2)' }}>
-                                             <Text style={{ color: '#38bdf8', fontSize: 12, fontWeight: 'bold', marginBottom: 10 }}>TEXTO CAPTURADO (VIRTUAL CV)</Text>
+                                        <View style={{ padding: 15, backgroundColor: 'rgba(79, 70, 229, 0.05)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 1, borderColor: 'rgba(79, 70, 229, 0.2)' }}>
+                                             <Text style={{ color: '#4F46E5', fontSize: 12, fontWeight: 'bold', marginBottom: 10 }}>TEXTO CAPTURADO (VIRTUAL CV)</Text>
                                              <Text style={{ color: '#94a3b8', fontSize: 12 }}>{((selectedCandidate as any).experience || '').substring(0, 1000)}...</Text>
                                         </View>
                                     ) : (
                                         <View style={{ padding: 20, backgroundColor: 'rgba(239, 68, 68, 0.05)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.2)', alignItems: 'center' }}>
                                             <Info size={24} color="#ef4444" style={{ marginBottom: 10 }} />
                                             <Text style={{ color: '#ef4444', fontSize: 13, fontWeight: 'bold', textAlign: 'center' }}>CV NO DETECTADO EN EL REGISTRO</Text>
-                                            <Text style={{ color: '#94a3b8', fontSize: 11, textAlign: 'center', marginTop: 4 }}>Si el candidato dice haberlo subido, es posible que la carga fallara por conexión.</Text>
+                                            <Text style={{ color: '#94a3b8', fontSize: 12, textAlign: 'center', marginTop: 4 }}>Si el candidato dice haberlo subido, es posible que la carga fallara por conexión.</Text>
                                         </View>
                                     )}
                                 </View>
@@ -2006,7 +2006,7 @@ export default function JobDetailScreen() {
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
-                                    style={[styles.contactButton, { backgroundColor: '#3b82f6' }]}
+                                    style={[styles.contactButton, { backgroundColor: '#4F46E5' }]}
                                     onPress={() => openEmail(selectedCandidate.email || undefined)}
                                 >
                                     <Mail size={22} color="white" />
@@ -2032,7 +2032,7 @@ export default function JobDetailScreen() {
                         </View>
 
                         <View style={styles.infoBox}>
-                            <Info size={20} color="#38bdf8" style={{ marginTop: 2 }} />
+                            <Info size={20} color="#4F46E5" style={{ marginTop: 2 }} />
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.infoTextTitle}>¿Cómo funciona?</Text>
                                 <Text style={styles.infoText}>Veritly lee cualquier formato de Excel (.xlsx, .csv). Nuestra IA mapeará automáticamente columnas como Nombre, Email, Experiencia o Habilidades.</Text>
@@ -2040,7 +2040,7 @@ export default function JobDetailScreen() {
                         </View>
 
                         <TouchableOpacity style={styles.downloadTemplateBtn} onPress={downloadTemplate}>
-                            <Download size={18} color="#3b82f6" />
+                            <Download size={18} color="#4F46E5" />
                             <Text style={styles.downloadTemplateText}>Descargar Plantilla Sugerida (Opcional)</Text>
                         </TouchableOpacity>
 
@@ -2069,10 +2069,10 @@ export default function JobDetailScreen() {
             <Modal transparent visible={processing} animationType="fade">
                 <View style={[styles.processingOverlay, { backgroundColor: 'rgba(255, 255, 255, 0.8)' }]}>
                     <View style={styles.processingCard}>
-                        <ActivityIndicator size="large" color="#3b82f6" />
+                        <ActivityIndicator size="large" color="#4F46E5" />
                         <Text style={styles.processingTitle}>Procesando Candidatos</Text>
                         <Text style={styles.processingText}>{processingStatus}</Text>
-                        <Text style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 10 }}>
+                        <Text style={{ color: '#64748b', fontSize: 12, textAlign: 'center', marginTop: 10 }}>
                             Por favor espera unos segundos...
                         </Text>
                     </View>
@@ -2198,9 +2198,9 @@ const styles = StyleSheet.create({
         gap: 8,
         paddingVertical: 12,
         borderRadius: 12,
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
         borderWidth: 1,
-        borderColor: 'rgba(59, 130, 246, 0.2)'
+        borderColor: 'rgba(79, 70, 229, 0.2)'
     },
     rankingActionTextSecondary: {
         color: '#3b82f6',
@@ -2276,7 +2276,7 @@ const styles = StyleSheet.create({
         borderRadius: 6
     },
     viewToggleButtonActive: {
-        backgroundColor: '#3b82f6'
+        backgroundColor: '#4F46E5'
     },
     buttonHalf: {
         flex: 1
@@ -2367,7 +2367,7 @@ const styles = StyleSheet.create({
         borderRadius: 12
     },
     statusPillText: {
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: '700',
         letterSpacing: 0.5
     },
@@ -2465,12 +2465,12 @@ const styles = StyleSheet.create({
         marginBottom: 4
     },
     kanbanCardSalary: {
-        fontSize: 11,
+        fontSize: 12,
         color: '#059669',
         fontWeight: '700'
     },
     kanbanCardDate: {
-        fontSize: 11,
+        fontSize: 12,
         color: '#6B7280',
         marginTop: 4,
         textAlign: 'right'
@@ -2507,7 +2507,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.5,
         shadowRadius: 15,
         borderWidth: 1,
-        borderColor: '#3b82f6'
+        borderColor: '#4F46E5'
     },
     bulkBarText: {
         color: 'white',
@@ -2554,12 +2554,12 @@ const styles = StyleSheet.create({
     },
     otherCityText: {
         color: '#B45309',
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: '600',
         marginTop: 2,
     },
     closurePendingText: {
-        fontSize: 11,
+        fontSize: 12,
         color: '#b45309',
         fontWeight: '600',
         marginBottom: 4
@@ -2716,7 +2716,7 @@ const styles = StyleSheet.create({
         borderRadius: 10
     },
     historyStatusText: {
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: '700'
     },
     cvSection: {
@@ -2726,11 +2726,11 @@ const styles = StyleSheet.create({
     cvBigButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
         padding: 20,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: 'rgba(59, 130, 246, 0.3)',
+        borderColor: 'rgba(79, 70, 229, 0.3)',
         gap: 15
     },
     cvBigTitle: {
@@ -2806,7 +2806,7 @@ const styles = StyleSheet.create({
     },
     infoBox: {
         flexDirection: 'row',
-        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
         padding: 16,
         borderRadius: 12,
         gap: 12,
@@ -2828,12 +2828,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 12,
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
         borderRadius: 8,
         gap: 8,
         marginBottom: 24,
         borderWidth: 1,
-        borderColor: 'rgba(59, 130, 246, 0.3)'
+        borderColor: 'rgba(79, 70, 229, 0.3)'
     },
     downloadTemplateText: {
         color: '#3b82f6',

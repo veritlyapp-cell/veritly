@@ -584,7 +584,7 @@ export default function CompanyProfile() {
                                 editable={!isRucFromDb} 
                                 selectTextOnFocus={!isRucFromDb} 
                             />
-                            <Text style={{ color: '#64748b', fontSize: 10, marginTop: 2 }}>
+                            <Text style={{ color: '#64748b', fontSize: 12, marginTop: 2 }}>
                                 {isRucFromDb ? "El RUC no se puede editar una vez registrado." : "Ingresa los 11 dígitos de tu RUC."}
                             </Text>
                         </View>
@@ -605,7 +605,7 @@ export default function CompanyProfile() {
                             keyboardType="numeric"
                             maxLength={8}
                         />
-                        <Text style={{ color: '#64748b', fontSize: 10, marginTop: 2 }}>
+                        <Text style={{ color: '#64748b', fontSize: 12, marginTop: 2 }}>
                             {dni ? "El DNI no se puede editar una vez registrado." : "Ingresa los 8 dígitos de tu DNI."}
                         </Text>
                     </View>
@@ -682,7 +682,7 @@ export default function CompanyProfile() {
                     <Text style={{ color: '#111827', fontWeight: 'bold' }}>Administrador Principal</Text>
                     <Text style={{ color: '#6B7280', fontSize: 13 }}>{teamOwner?.email || emailResponsable || "No definido"}</Text>
                     <View style={{ backgroundColor: '#4F46E5', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginTop: 5 }}>
-                        <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>ADMIN</Text>
+                        <Text style={{ color: 'white', fontSize: 12, fontWeight: 'bold' }}>ADMIN</Text>
                     </View>
                 </View>
 
@@ -692,7 +692,7 @@ export default function CompanyProfile() {
                             <Text style={{ color: '#111827', fontWeight: 'bold' }}>{m.name || m.email}</Text>
                             <Text style={{ color: '#6B7280', fontSize: 13 }}>{m.email}</Text>
                             <View style={{ backgroundColor: m.role === 'admin' ? '#4F46E5' : '#10b981', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, marginTop: 5 }}>
-                                <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>{m.role === 'admin' ? 'ADMIN' : 'RECLUTADOR'}</Text>
+                                <Text style={{ color: 'white', fontSize: 12, fontWeight: 'bold' }}>{m.role === 'admin' ? 'ADMIN' : 'RECLUTADOR'}</Text>
                             </View>
                         </View>
                         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -933,7 +933,7 @@ const styles = StyleSheet.create({
         color: '#111827'
     },
     logoHint: {
-        fontSize: 11,
+        fontSize: 12,
         color: '#6B7280',
         marginTop: 4
     },

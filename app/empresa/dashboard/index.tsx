@@ -136,7 +136,7 @@ export default function CompanyDashboard() {
                 paddingVertical: 10
             }}>
                 <ActivityIndicator size="small" color={COLORS.primary} />
-                <Text style={{ fontSize: 10, color: COLORS.textSecondary, marginTop: 4 }}>
+                <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 4 }}>
                     {refreshing ? "Actualizando..." : (pullDistance > 45 ? "Suelta para actualizar" : "Desliza para actualizar")}
                 </Text>
             </View>
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     planLabel: {
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: '700',
         color: COLORS.textTertiary,
         letterSpacing: 1
@@ -781,7 +781,7 @@ const styles = StyleSheet.create({
         marginBottom: 2 
     },
     statLabel: { 
-        fontSize: 11, 
+        fontSize: 12, 
         color: COLORS.textSecondary, 
         fontWeight: '600',
         textTransform: 'uppercase'
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
         marginBottom: 8
     },
     limitMiniLabel: {
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: '700',
         color: COLORS.textTertiary,
         textTransform: 'uppercase'
