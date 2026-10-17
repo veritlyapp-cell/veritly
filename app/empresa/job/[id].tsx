@@ -1070,7 +1070,11 @@ export default function JobDetailScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container} {...HYDRATION_GATE}>
+        <SafeAreaView
+            // Margen lateral en computadora (mismo criterio que el panel de empresa)
+            style={[styles.container, Platform.OS === 'web' && width >= 768 && { paddingHorizontal: width >= 1200 ? 40 : 20 }]}
+            {...HYDRATION_GATE}
+        >
             <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
             {/* Header */}

@@ -37,6 +37,7 @@ import { collection, doc, getDocs, query, updateDoc, where } from 'firebase/fire
 import { auth, db } from '../../../config/firebase';
 import { getEffectiveCompanyId } from '../../../services/auth-service';
 import { getMaxReasonableSalary } from '../../../utils/salaryRange';
+import { isJobActive } from '../../../utils/activeJobs';
 import { useFocusEffect } from 'expo-router';
 
 const TooltipWrapper = Platform.OS === 'web' 
@@ -201,6 +202,10 @@ export default function IndicadoresDashboard() {
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
     const [showFilters, setShowFilters] = useState(true);
     const [jobDetailSearch, setJobDetailSearch] = useState('');
+    // Selector de vacante: lista desplegable con buscador (antes, un boton por
+    // vacante: con muchas vacantes ocupaba media pantalla)
+    const [showJobPicker, setShowJobPicker] = useState(false);
+    const [jobPickerSearch, setJobPickerSearch] = useState('');
     const [showAllJobDetails, setShowAllJobDetails] = useState(false);
     const JOB_DETAIL_PREVIEW_COUNT = 5;
 
@@ -216,7 +221,8 @@ export default function IndicadoresDashboard() {
             const jobsSnapshot = await getDocs(jobsQuery);
             const jobs = jobsSnapshot.docs.map(d => {
                 const jd = d.data() as any;
-                return { id: d.id, jobTitle: jd.jobTitle || 'Sin título', status: jd.status || 'Open', salaryBudget: Number(jd.salaryBudget) || 0 };
+                // Estado real: activa = encendida y sin vencer (60 dias), igual que Mis Puestos
+                return { id: d.id, jobTitle: jd.jobTitle || 'Sin título', status: isJobActive(jd) ? 'Open' : 'Closed', salaryBudget: Number(jd.salaryBudget) || 0 };
             });
             setAllJobs(jobs);
 
@@ -458,6 +464,9 @@ export default function IndicadoresDashboard() {
     };
 
     const hasActiveFilters = dateFrom || dateTo || selectedJobId !== 'all' || statusFilter !== 'all';
+    const pickerJobs = allJobs
+        .filter(j => statusFilter === 'all' || (statusFilter === 'active') === (j.status !== 'Closed'))
+        .sort((a, b) => a.jobTitle.localeCompare(b.jobTitle));
 
     // ===== LOADING =====
     if (loading && !refreshing) {
@@ -590,33 +599,7 @@ export default function IndicadoresDashboard() {
                             </TouchableOpacity>
                         </View>
 
-                        {/* Job Filter */}
-                        <View style={styles.filterRow}>
-                            <Briefcase color="#94a3b8" size={16} />
-                            <Text style={styles.filterLabel}>Vacante</Text>
-                        </View>
-                        <View style={styles.jobFilterScroll}>
-                            <TouchableOpacity
-                                style={[styles.jobFilterChip, selectedJobId === 'all' && styles.jobFilterChipActive]}
-                                onPress={() => setSelectedJobId('all')}
-                            >
-                                <Text style={[styles.jobFilterChipText, selectedJobId === 'all' && styles.jobFilterChipTextActive]}>Todas</Text>
-                            </TouchableOpacity>
-                            {allJobs.map(job => (
-                                <TouchableOpacity
-                                    key={job.id}
-                                    style={[styles.jobFilterChip, selectedJobId === job.id && styles.jobFilterChipActive]}
-                                    onPress={() => setSelectedJobId(job.id)}
-                                >
-                                    <Text style={[styles.jobFilterChipText, selectedJobId === job.id && styles.jobFilterChipTextActive]} numberOfLines={1}>
-                                        {job.jobTitle}
-                                    </Text>
-                                    <View style={[styles.jobStatusDot, { backgroundColor: job.status === 'Closed' ? '#64748b' : '#10b981' }]} />
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-
-                        {/* Active / Inactive */}
+                        {/* 1. Estado de la vacante */}
                         <View style={styles.filterRow}>
                             <Target color="#94a3b8" size={16} />
                             <Text style={styles.filterLabel}>Estado de Vacante</Text>
@@ -626,7 +609,12 @@ export default function IndicadoresDashboard() {
                                 <TouchableOpacity
                                     key={opt}
                                     style={[styles.statusFilterBtn, statusFilter === opt && styles.statusFilterBtnActive]}
-                                    onPress={() => setStatusFilter(opt)}
+                                    onPress={() => {
+                                        setStatusFilter(opt);
+                                        // Si la vacante elegida no tiene ese estado, vuelve a "Todas"
+                                        const chosen = allJobs.find(j => j.id === selectedJobId);
+                                        if (chosen && opt !== 'all' && (opt === 'active') !== (chosen.status !== 'Closed')) setSelectedJobId('all');
+                                    }}
                                 >
                                     <Text style={[styles.statusFilterText, statusFilter === opt && styles.statusFilterTextActive]}>
                                         {opt === 'all' ? 'Todas' : opt === 'active' ? 'Activas' : 'Inactivas'}
@@ -634,6 +622,58 @@ export default function IndicadoresDashboard() {
                                 </TouchableOpacity>
                             ))}
                         </View>
+
+                        {/* 2. Vacante: lista desplegable con buscador, solo las del estado elegido */}
+                        <View style={styles.filterRow}>
+                            <Briefcase color="#94a3b8" size={16} />
+                            <Text style={styles.filterLabel}>Vacante</Text>
+                        </View>
+                        <TouchableOpacity style={styles.jobPickerButton} onPress={() => setShowJobPicker(!showJobPicker)}>
+                            <Text style={styles.jobPickerButtonText} numberOfLines={1}>
+                                {selectedJobId === 'all'
+                                    ? `Todas las vacantes${statusFilter === 'active' ? ' activas' : statusFilter === 'inactive' ? ' inactivas' : ''} (${pickerJobs.length})`
+                                    : allJobs.find(j => j.id === selectedJobId)?.jobTitle || 'Vacante'}
+                            </Text>
+                            <ChevronDown color="#6B7280" size={18} />
+                        </TouchableOpacity>
+                        {showJobPicker && (
+                            <View style={styles.jobPickerPanel}>
+                                {allJobs.length > 6 && (
+                                    <TextInput
+                                        style={styles.jobPickerSearch}
+                                        placeholder="Buscar vacante..."
+                                        placeholderTextColor="#9CA3AF"
+                                        value={jobPickerSearch}
+                                        onChangeText={setJobPickerSearch}
+                                    />
+                                )}
+                                <ScrollView style={{ maxHeight: 280 }} nestedScrollEnabled>
+                                    <TouchableOpacity
+                                        style={[styles.jobPickerItem, selectedJobId === 'all' && styles.jobPickerItemActive]}
+                                        onPress={() => { setSelectedJobId('all'); setShowJobPicker(false); }}
+                                    >
+                                        <Text style={[styles.jobPickerItemText, selectedJobId === 'all' && styles.jobPickerItemTextActive]}>Todas</Text>
+                                    </TouchableOpacity>
+                                    {pickerJobs
+                                        .filter(job => !jobPickerSearch.trim() || job.jobTitle.toLowerCase().includes(jobPickerSearch.trim().toLowerCase()))
+                                        .map(job => (
+                                            <TouchableOpacity
+                                                key={job.id}
+                                                style={[styles.jobPickerItem, selectedJobId === job.id && styles.jobPickerItemActive]}
+                                                onPress={() => { setSelectedJobId(job.id); setShowJobPicker(false); setJobPickerSearch(''); }}
+                                            >
+                                                <View style={[styles.jobStatusDot, { backgroundColor: job.status === 'Closed' ? '#64748b' : '#10b981' }]} />
+                                                <Text style={[styles.jobPickerItemText, selectedJobId === job.id && styles.jobPickerItemTextActive]} numberOfLines={1}>
+                                                    {job.jobTitle}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    {pickerJobs.length === 0 && (
+                                        <Text style={styles.jobPickerEmpty}>No hay vacantes {statusFilter === 'active' ? 'activas' : 'inactivas'}.</Text>
+                                    )}
+                                </ScrollView>
+                            </View>
+                        )}
                     </View>
                 )}
 
@@ -966,6 +1006,15 @@ const styles = StyleSheet.create({
     jobFilterChipText: { color: '#6B7280', fontSize: 12, fontWeight: '500' },
     jobFilterChipTextActive: { color: '#4F46E5' },
     jobStatusDot: { width: 6, height: 6, borderRadius: 3 },
+    jobPickerButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 8 },
+    jobPickerButtonText: { flex: 1, color: '#111827', fontSize: 13, fontWeight: '600' },
+    jobPickerPanel: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, padding: 6, marginBottom: 12 },
+    jobPickerSearch: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, fontSize: 13, color: '#111827', marginBottom: 6 },
+    jobPickerItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 8 },
+    jobPickerItemActive: { backgroundColor: 'rgba(79, 70, 229, 0.08)' },
+    jobPickerItemText: { flex: 1, color: '#374151', fontSize: 13 },
+    jobPickerItemTextActive: { color: '#4F46E5', fontWeight: '700' },
+    jobPickerEmpty: { color: '#9CA3AF', fontSize: 12, padding: 10 },
 
     statusFilterRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
     statusFilterBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8, backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB' },

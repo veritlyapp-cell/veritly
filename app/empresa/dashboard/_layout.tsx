@@ -1,7 +1,7 @@
 import { Drawer } from 'expo-router/drawer';
 import { Briefcase, Settings, Star, Activity, FileText, LogOut, ShieldCheck, TrendingUp, BarChart3, MessageSquare, Globe } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, View, TouchableOpacity, Text, StyleSheet, Linking, Platform, Alert } from 'react-native';
+import { ActivityIndicator, View, TouchableOpacity, Text, StyleSheet, Linking, Platform, Alert, useWindowDimensions } from 'react-native';
 import { DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import { auth } from '../../../config/firebase';
 import { useRouter } from 'expo-router';
@@ -38,9 +38,22 @@ const FloatingWhatsAppButton = () => {
 };
 
 // Pagina de Empleos en el menu: solo Gold (hooks/usePortalCustomizationAllowed.ts)
+// Margen lateral del contenido en la web: en computadora las pantallas iban
+// pegadas a los bordes. En pantallas muy anchas el contenido queda centrado
+// (max ~1440px) en vez de estirarse de borde a borde. En celular, sin cambio.
+const DRAWER_WIDTH = 280;
+const MAX_CONTENT_WIDTH = 1440;
+function pageGutter(windowWidth: number): number {
+    if (Platform.OS !== 'web' || windowWidth < 768) return 0;
+    if (windowWidth < 1200) return 28;
+    return Math.max(48, Math.round((windowWidth - DRAWER_WIDTH - MAX_CONTENT_WIDTH) / 2));
+}
+
 export default function CompanyDrawerLayout() {
     const { loading, authorized } = useRequireRole('empresa');
     const portalCustomizationAllowed = usePortalCustomizationAllowed(authorized);
+    const { width: windowWidth } = useWindowDimensions();
+    const gutter = pageGutter(windowWidth);
 
     // Show loading screen while checking role
     if (loading) {
@@ -93,7 +106,7 @@ export default function CompanyDrawerLayout() {
                     drawerActiveTintColor: '#4F46E5',
                     drawerInactiveTintColor: '#4B5563',
                     drawerLabelStyle: { fontWeight: '700', fontSize: 14 },
-                    sceneStyle: { backgroundColor: '#F9FAFB' }
+                    sceneStyle: { backgroundColor: '#F9FAFB', paddingHorizontal: gutter }
                 }}
             >
                 <Drawer.Screen
@@ -164,6 +177,7 @@ export default function CompanyDrawerLayout() {
                 <Drawer.Screen
                     name="insights"
                     options={{
+                        sceneStyle: { backgroundColor: '#0f172a', paddingHorizontal: gutter },
                         drawerLabel: "Talent Insights",
                         title: "Insights de Talento",
                         drawerIcon: ({ color, size }) => <TrendingUp color="#10b981" size={size} />,
@@ -196,6 +210,7 @@ export default function CompanyDrawerLayout() {
                 <Drawer.Screen
                     name="admin_analytics"
                     options={{
+                        sceneStyle: { backgroundColor: '#0f172a', paddingHorizontal: gutter },
                         drawerItemStyle: { display: 'none' }
                     }}
                 />
