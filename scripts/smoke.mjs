@@ -183,32 +183,41 @@ function modelsInCode() {
 }
 
 async function checkGemini() {
-    section('4. Gemini (gemini-proxy)');
+    section('4. Gemini (gemini-proxy y model-health)');
     const call = (body) => get('/.netlify/functions/gemini-proxy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
     });
     try {
-        const empty = await call({});
-        if (empty.res.status === 500) return fail('gemini-proxy: falta GEMINI_API_KEY en Netlify');
-        empty.res.status === 400 ? ok('gemini-proxy responde y tiene la key') : fail(`gemini-proxy devolvio HTTP ${empty.res.status}`);
+        // El proxy exige sesion de Firebase: sin ella no puede dar IA gratis a
+        // cualquiera (ver netlify/functions/_aiGuard.ts). Esta prueba no tiene
+        // sesion, asi que lo correcto es un 401 aunque pida un modelo valido.
+        const noSession = await call({ model: 'gemini-3.5-flash-lite', contents: [{ role: 'user', parts: [{ text: 'Responde solo: OK' }] }] });
+        if (noSession.res.status === 500) return fail('gemini-proxy: falta GEMINI_API_KEY en Netlify');
+        noSession.res.status === 401
+            ? ok('gemini-proxy exige sesion (sin sesion responde 401)')
+            : fail(`gemini-proxy respondio HTTP ${noSession.res.status} sin sesion: deberia ser 401 (la IA quedo abierta a cualquiera)`);
 
-        // Una llamada minima por modelo (fracciones de centavo): detecta modelos dados de baja.
-        // 429 y 5xx son de Google y pasajeros: se reintentan y, si siguen, son
-        // aviso (no falla). Un 4xx (ej. 404 modelo dado de baja) si es falla.
+        // Estado de cada modelo (model-health hace una llamada minima por modelo,
+        // fracciones de centavo): detecta modelos dados de baja. 429 y 5xx son de
+        // Google y pasajeros: se reintentan y, si siguen, son aviso (no falla).
+        // Un 4xx (ej. 404 modelo dado de baja) si es falla.
         const transient = (s) => s === 429 || s >= 500;
+        let health;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const r = await get('/.netlify/functions/model-health');
+            if (r.res.status !== 200) return fail(`model-health devolvio HTTP ${r.res.status} ${r.text.slice(0, 120)}`);
+            health = JSON.parse(r.text).models || {};
+            if (!Object.values(health).some(transient)) break;
+            await sleep(5000 * (attempt + 1));
+        }
         for (const model of modelsInCode()) {
-            let r;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                r = await call({ model, contents: [{ role: 'user', parts: [{ text: 'Responde solo: OK' }] }] });
-                if (!transient(r.res.status)) break;
-                await sleep(5000 * (attempt + 1));
-            }
-            const s = r.res.status;
-            if (s === 200) ok(`modelo ${model}`);
-            else if (transient(s)) warn(`modelo ${model}: error temporal de Google (HTTP ${s}), no se pudo confirmar`);
-            else fail(`modelo ${model}: HTTP ${s} ${r.text.slice(0, 150)}`);
+            const st = health[model];
+            if (st === undefined) fail(`modelo ${model}: el codigo lo usa pero no esta en la lista permitida de netlify/functions/_aiGuard.ts (el servidor lo rechazaria)`);
+            else if (st === 200) ok(`modelo ${model}`);
+            else if (transient(st)) warn(`modelo ${model}: error temporal de Google (HTTP ${st}), no se pudo confirmar`);
+            else fail(`modelo ${model}: HTTP ${st}`);
         }
     } catch (e) {
         fail(`gemini-proxy: ${e.message}`);

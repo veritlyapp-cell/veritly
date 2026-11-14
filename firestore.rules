@@ -44,6 +44,45 @@ service cloud.firestore {
       return request.auth != null && (request.auth.uid == companyId || isTeamMember(request.auth.uid, companyId));
     }
 
+    // ── Plan y creditos: el dueño de una cuenta puede editar su perfil, pero no
+    //    darse un plan pagado ni subirse creditos (antes "write" sobre todo el
+    //    documento: bastaba cambiar subscription.planId desde el navegador).
+    //    El plan lo cambian Stripe (stripe-webhook.ts), manage-subscription.ts y
+    //    el admin, siempre con el Admin SDK, que no pasa por estas reglas.
+
+    // Cuenta nueva de empresa: solo con el plan gratuito y sus limites
+    function freeSubscriptionOnly(d) {
+      return d.subscription.planId == 'beta_free'
+        && d.subscription.keys().hasOnly([
+             'planId', 'plan', 'aiAnalysisLimit', 'internalVacanciesLimit',
+             'publicVacanciesLimit', 'killerQuestionsLimit', 'candidatesAnalyzed', 'status'])
+        && d.subscription.aiAnalysisLimit <= 100
+        && d.subscription.internalVacanciesLimit <= 5
+        && d.subscription.publicVacanciesLimit <= 5
+        && d.subscription.killerQuestionsLimit <= 3
+        && !('landingPage' in d);
+    }
+    // Campos que solo cambia el servidor
+    function touchesServerFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(['subscription', 'landingPage']);
+    }
+    // Creditos de IA del candidato: pueden bajar, no subir (tope inicial: 5)
+    function profileCreditsOk() {
+      return !('profile' in request.resource.data)
+        || !(request.resource.data.profile is map)
+        || !('aiCredits' in request.resource.data.profile)
+        || request.resource.data.profile.aiCredits <= 5;
+    }
+    function creditsOnCreate() {
+      return profileCreditsOk()
+        && (!('aiCredits' in request.resource.data) || request.resource.data.aiCredits <= 5);
+    }
+    function creditsNotIncreased() {
+      return profileCreditsOk()
+        && (!('aiCredits' in request.resource.data)
+            || request.resource.data.aiCredits <= resource.data.get('aiCredits', 5));
+    }
+
     // Quien puede gestionar los candidatos de una vacante (igual que antes)
     function jobData(jobId) {
       return get(/databases/$(database)/documents/jobs/$(jobId)).data;
@@ -65,17 +104,24 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow write: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && creditsOnCreate());
+      allow update: if isAdmin() || (isOwner(uid) && creditsNotIncreased());
+      allow delete: if isOwner(uid) || isAdmin();
     }
     match /users_candidatos/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow write: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && creditsOnCreate());
+      allow update: if isAdmin() || (isOwner(uid) && creditsNotIncreased());
+      allow delete: if isOwner(uid) || isAdmin();
     }
     match /users_empresas/{uid} {
       allow get: if isCompanyMember(uid) || isAdmin();
       allow list: if isAdmin();
-      allow write: if isOwner(uid) || isTeamAdmin(request.auth.uid, uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && freeSubscriptionOnly(request.resource.data));
+      allow update: if isAdmin()
+        || ((isOwner(uid) || isTeamAdmin(request.auth.uid, uid)) && !touchesServerFields());
+      allow delete: if isOwner(uid) || isAdmin();
     }
     match /companies/{uid} {
       allow get: if isOwner(uid) || isAdmin();
@@ -102,9 +148,18 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Creditos comprados: el cliente puede descontar, nunca sumar ni tocar el
+    // historial de compras (addPurchasedCredits no se usa en la app).
     match /user_credits/{uid} {
-      allow get, write: if isOwner(uid) || isAdmin();
+      allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
+      allow create: if isAdmin() || (isOwner(uid)
+        && request.resource.data.get('paidCredits', 0) == 0
+        && request.resource.data.get('purchaseHistory', []).size() == 0);
+      allow update: if isAdmin() || (isOwner(uid)
+        && request.resource.data.get('paidCredits', 0) <= resource.data.get('paidCredits', 0)
+        && request.resource.data.get('purchaseHistory', []) == resource.data.get('purchaseHistory', []));
+      allow delete: if isAdmin();
     }
 
     match /jobs/{jobId} {

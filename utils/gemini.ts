@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 // La clave de Gemini vive solo en el servidor (Netlify Function); el cliente
 // nunca la ve. Todas las llamadas pasan por este proxy.
 import { functionUrl } from './functionsBase';
+import { AiBlockedError, getAiToken } from './aiAuth';
 
 // 🔄 LISTA DE MODELOS OFICIALES (Actualizada agosto 2026)
 // Los modelos Gemini 2.5 se apagan el 16 de octubre de 2026, migrados a la
@@ -18,16 +19,22 @@ const MODELS_TO_TRY = [
 // --- FUNCIÓN INTELIGENTE DE PETICIÓN ---
 const fetchWithFallback = async (body: any) => {
     let lastError = null;
+    const idToken = await getAiToken();
 
     for (const model of MODELS_TO_TRY) {
         try {
             const response = await fetch(functionUrl('gemini-proxy'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ model, ...body, generationConfig: { temperature: 0 } })
+                body: JSON.stringify({ idToken, model, ...body, generationConfig: { temperature: 0 } })
             });
 
             const data = await response.json();
+
+            // Sin sesion o limite diario: otro modelo no lo arregla
+            if (response.status === 401 || response.status === 429) {
+                throw new AiBlockedError(typeof data.error === 'string' ? data.error : 'No se pudo usar la IA en este momento.');
+            }
 
             // Si hay error, probamos el siguiente modelo
             if (data.error) {
@@ -40,6 +47,7 @@ const fetchWithFallback = async (body: any) => {
 
         } catch (e: any) {
             lastError = e;
+            if (e instanceof AiBlockedError) break;
             // Si es el último modelo y falló, nos rendimos
             if (model === MODELS_TO_TRY[MODELS_TO_TRY.length - 1]) break;
         }

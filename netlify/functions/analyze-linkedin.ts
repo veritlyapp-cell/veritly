@@ -1,5 +1,6 @@
 // Netlify Function for Veritly - AI Proxy (SECURED)
 import { getCorsHeaders, checkRateLimit } from './_security';
+import { aiUnits, authenticateAiCaller, consumeAiUnits } from './_aiGuard';
 
 export const handler = async (event: any) => {
   const origin = event.headers.origin || event.headers.Origin || '';
@@ -25,10 +26,21 @@ export const handler = async (event: any) => {
 
   try {
     if (!event.body) throw new Error('Cuerpo vacío');
-    const { prompt } = JSON.parse(event.body);
+    const { prompt, idToken } = JSON.parse(event.body);
+
+    // Sesion obligatoria y uso diario contado (ver _aiGuard.ts): estaba abierta
+    // a internet y la app ya no la llama
+    const caller = await authenticateAiCaller(idToken);
+    if (!caller) {
+      return { statusCode: 401, headers, body: JSON.stringify({ error: 'Inicia sesión para usar la IA.' }) };
+    }
 
     if (!prompt || typeof prompt !== 'string' || prompt.length > 10000) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Prompt inválido o demasiado largo.' }) };
+    }
+
+    if (!(await consumeAiUnits(caller, aiUnits('gemini-3.5-flash-lite', event.body.length), false))) {
+      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Llegaste al límite diario de uso de IA. Vuelve a intentar mañana.' }) };
     }
 
     // Key solo en variable de servidor (sin EXPO_PUBLIC_)

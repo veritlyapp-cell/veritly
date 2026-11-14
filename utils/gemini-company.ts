@@ -4,6 +4,7 @@
 // La clave de Gemini vive solo en el servidor (Netlify Function); el cliente
 // nunca la ve. Todas las llamadas pasan por este proxy.
 import { functionUrl } from './functionsBase';
+import { AiBlockedError, getAiToken } from './aiAuth';
 
 // 🔄 Modelos para EMPRESA (Actualizado agosto 2026 — Gemini 2.5 se apaga el
 // 16 de octubre de 2026). Priorizamos velocidad primero, con fallback a mayor
@@ -17,21 +18,28 @@ const MODELS_TO_TRY = [
 
 const fetchWithFallback = async (body: any) => {
     let lastError = null;
+    const idToken = await getAiToken();
 
     for (const model of MODELS_TO_TRY) {
         try {
             const response = await fetch(functionUrl('gemini-proxy'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ model, ...body, generationConfig: { temperature: 0.2 } }) // Un poco más de creatividad para Job Descriptions
+                body: JSON.stringify({ idToken, model, ...body, generationConfig: { temperature: 0.2 } }) // Un poco más de creatividad para Job Descriptions
             });
 
             const data = await response.json();
+
+            // Sin sesion o limite diario: otro modelo no lo arregla
+            if (response.status === 401 || response.status === 429) {
+                throw new AiBlockedError(typeof data.error === 'string' ? data.error : 'No se pudo usar la IA en este momento.');
+            }
             if (data.error) throw new Error(data.error.message);
             return data;
 
         } catch (e: any) {
             lastError = e;
+            if (e instanceof AiBlockedError) break;
             if (model === MODELS_TO_TRY[MODELS_TO_TRY.length - 1]) break;
         }
     }

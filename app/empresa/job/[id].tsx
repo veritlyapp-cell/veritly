@@ -49,6 +49,7 @@ import { extractTextFromDocument } from '../../../utils/gemini';
 import { analyzeCandidateForCompany, analyzeExcelRowForCompany, analyzeScrapedProfile } from '../../../utils/gemini-company';
 import { formatKillerAnswer, getActiveKillerQuestions, passesKillerQuestion } from '../../../utils/killerQuestions';
 import { locationNoteForAI } from '../../../utils/jobLocation';
+import { sanitizeWordHtml } from '../../../utils/sanitizeHtml';
 
 const TooltipWrapper = Platform.OS === 'web' 
   ? ({ title, children, style }: any) => <div title={title} style={{ display: 'flex', flexDirection: 'column', ...style }}>{children}</div>
@@ -809,7 +810,9 @@ export default function JobDetailScreen() {
                 const mammothModule = await import('mammoth');
                 const mammothInstance = mammothModule.default || mammothModule;
                 const result = await mammothInstance.convertToHtml({ arrayBuffer: base64ToBytes(base64).buffer as ArrayBuffer });
-                if (!cancelled) setWordPreviewHtml(result.value);
+                // El HTML sale de un archivo del candidato: se limpia antes de mostrarlo
+                const safeHtml = await sanitizeWordHtml(result.value);
+                if (!cancelled) setWordPreviewHtml(safeHtml);
             } catch (e) {
                 console.error("Error previsualizando Word:", e);
                 if (!cancelled) setWordPreviewHtml("<p style='color: #64748b; text-align: center; padding: 20px;'>No se pudo generar la vista previa visual de este documento Word. Puedes descargarlo para verlo completo.</p>");

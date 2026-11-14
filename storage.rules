@@ -7,29 +7,73 @@ service firebase.storage {
     // Los links de descarga que usa la app (cvUrl, logos, banners) llevan su
     // propio token y Storage los sirve sin pasar por estas reglas, asi que
     // siguen funcionando. Estas reglas solo controlan el acceso por el SDK.
+    //
+    // Escritura (antes: cualquiera con sesion, anonima incluida, podia
+    // reemplazar logos y CVs ajenos y subir archivos de cualquier tipo/tamaño):
+    // - cada archivo solo se escribe en la carpeta/nombre de su dueño;
+    // - los nombres llevan fecha, asi que "crear" alcanza: no se sobrescribe ni
+    //   se borra lo de otros;
+    // - solo tipos y tamaños que la app realmente sube (nada de HTML ni SVG,
+    //   que serian un riesgo al abrirse desde el link del archivo).
 
-    // Logos y banners: se muestran en paginas publicas
-    match /logos/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    // Sesion real (correo o Google), no anonima
+    function realUser() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
-    match /landing_banners/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    // El nombre del archivo empieza con el uid de quien lo sube: "{uid}_{fecha}"
+    function ownsFile(fileName) {
+      return realUser() && fileName.matches(request.auth.uid + '_[0-9]+');
+    }
+    // El archivo no existe todavia (explicito: asi no se sobrescribe lo de otros)
+    function isNew() {
+      return resource == null;
+    }
+    function imageOk(maxBytes) {
+      return request.resource.size < maxBytes
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+    }
+    // CV en PDF o Word (octet-stream: algunos navegadores no informan el tipo)
+    function cvOk() {
+      return request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType == null
+            || request.resource.contentType in [
+                 'application/pdf',
+                 'application/msword',
+                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                 'application/octet-stream'
+               ]);
     }
 
-    // CVs: nadie puede listarlos. "get" con sesion es lo que necesita
-    // getDownloadURL justo despues de subir el archivo (candidato o reclutador).
+    // Logos y banners: se muestran en paginas publicas. Se pueden leer por
+    // nombre, pero no listar. Solo su dueño los crea (logo <= 2 MB, banner <= 3 MB).
+    match /logos/{fileName} {
+      allow get: if true;
+      allow create: if isNew() && ownsFile(fileName) && imageOk(2 * 1024 * 1024 + 1);
+    }
+    match /landing_banners/{fileName} {
+      allow get: if true;
+      allow create: if isNew() && ownsFile(fileName) && imageOk(3 * 1024 * 1024 + 1);
+    }
+
+    // CVs de postulaciones (candidato o reclutador, con sesion, tambien anonima):
+    // nadie puede listarlos; "get" con sesion es lo que necesita getDownloadURL
+    // justo despues de subir el archivo. Solo crear: no se sobrescribe ni borra.
     match /cvs/{allPaths=**} {
-      allow get, write: if request.auth != null;
+      allow get: if request.auth != null;
+      allow create: if isNew() && request.auth != null && cvOk();
     }
-    // CV guardado en el perfil del candidato (app/(tabs)/profile.tsx)
-    match /candidates_cvs/{allPaths=**} {
-      allow get, write: if request.auth != null;
+
+    // CV guardado en el perfil del candidato (app/(tabs)/profile.tsx): carpeta
+    // propia. Puede reemplazarlo (mismo nombre) y borrarlo.
+    match /candidates_cvs/{uid}/{fileName} {
+      allow get: if realUser() && request.auth.uid == uid;
+      allow create, update: if realUser() && request.auth.uid == uid && cvOk();
+      allow delete: if realUser() && request.auth.uid == uid;
     }
-    // Ruta legacy de documentos de candidatos
+
+    // Ruta legacy de documentos de candidatos: la app ya no escribe aqui
     match /candidates/{allPaths=**} {
-      allow get, write: if request.auth != null;
+      allow get: if request.auth != null;
     }
   }
 }
