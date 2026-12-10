@@ -54,6 +54,7 @@ import { getMaxReasonableSalary } from '../../utils/salaryRange';
 import { detectCvMimeType, rawBase64 } from '../../utils/cvSource';
 import { fetchPublicJob, getPrefetchedJob } from '../../utils/jobPrefetch';
 import { formatJobLocation, livesInOtherCity, locationNoteForAI } from '../../utils/jobLocation';
+import { AI_NOTICE, CONSENT_TEXT, CONSENT_VERSION } from '../../utils/consent';
 import CircularProgress from '../../components/CircularProgress';
 import { auth, db, storage } from '../../config/firebase';
 
@@ -523,7 +524,7 @@ export default function ExternalApplication() {
             }
         }
         if (!file && !useSavedCv) { errors.file = 'Debes subir tu CV o usar el guardado.'; hasErrors = true; }
-        if (!acceptedTerms) { errors.terms = 'Debes aceptar la política de privacidad.'; hasErrors = true; }
+        if (!acceptedTerms) { errors.terms = 'Para postular debes aceptar el tratamiento de tus datos.'; hasErrors = true; }
 
         setFormErrors(errors);
 
@@ -653,6 +654,7 @@ export default function ExternalApplication() {
                         cvUrl,
                         cvBase64,
                         cvFileName: file?.name || '',
+                        consentVersion: CONSENT_VERSION,
                     }),
                 });
                 const result = await res.json().catch(() => ({}));
@@ -1522,6 +1524,9 @@ export default function ExternalApplication() {
                     {formErrors.file && !useSavedCv && !file && <Text style={[styles.errorText, { marginTop: 8 }]}>{formErrors.file}</Text>}
                 </View>
 
+                {/* Aviso de IA junto al consentimiento */}
+                <Text style={styles.aiNotice}>{AI_NOTICE}</Text>
+
                 {/* Terms */}
                 <TouchableOpacity style={styles.termsRow} onPress={() => { setAcceptedTerms(!acceptedTerms); if (formErrors.terms) setFormErrors({ ...formErrors, terms: '' }); }}>
                     <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive, formErrors.terms && !acceptedTerms && styles.checkboxError]}>
@@ -1529,7 +1534,7 @@ export default function ExternalApplication() {
                     </View>
                     <View style={{ flex: 1 }}>
                         <Text style={styles.termsText}>
-                            Acepto que mis datos sean utilizados para este proceso de selección y la{' '}
+                            {CONSENT_TEXT} Leí la{' '}
                             <Text 
                                 style={{ color: '#4F46E5', textDecorationLine: 'underline', fontWeight: '600' }}
                                 onPress={(e) => {
@@ -1803,6 +1808,7 @@ const styles = StyleSheet.create({
     },
 
     // Terms
+    aiNotice: { fontSize: 12, color: '#4B5563', lineHeight: 18, backgroundColor: '#F3F4F6', borderRadius: 10, padding: 12, marginBottom: 12 },
     termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 20, paddingHorizontal: 4 },
     checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center', marginTop: 1 },
     checkboxActive: { backgroundColor: '#4F46E5', borderColor: '#4F46E5' },

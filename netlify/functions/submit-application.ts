@@ -6,6 +6,7 @@ import { getCorsHeaders, checkRateLimit } from './_security';
 import { getSalaryRange, getMaxReasonableSalary } from '../../utils/salaryRange';
 import { getActiveKillerQuestions, passesKillerQuestion } from '../../utils/killerQuestions';
 import { canonicalCity, livesInOtherCity } from '../../utils/jobLocation';
+import { CONSENT_VERSION } from '../../utils/consent';
 import { isJobExpired } from '../../utils/jobExpiry';
 import { MIN_AGE, ageAt, ageBracket, isValidBirthDate, isValidGender } from '../../utils/demographics';
 
@@ -51,6 +52,11 @@ export const handler: Handler = async (event) => {
         const cvUrl = typeof body.cvUrl === 'string' && body.cvUrl.startsWith(BUCKET_PREFIX) ? body.cvUrl : null;
         const cvBase64 = typeof body.cvBase64 === 'string' && body.cvBase64.length <= MAX_BASE64 ? body.cvBase64 : null;
 
+        // Autorizacion del tratamiento de datos: sin ella no hay postulacion, y
+        // se guarda que version del texto se acepto (utils/consent.ts)
+        if (body.consentVersion !== CONSENT_VERSION) {
+            return { statusCode: 400, headers, body: JSON.stringify({ error: 'Debes aceptar el tratamiento de tus datos. Si ya lo hiciste, recarga la página e intenta de nuevo.' }) };
+        }
         if (!fullName || !phone) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Nombre y teléfono son obligatorios.' }) };
         if (!cvUrl && !cvBase64) return { statusCode: 400, headers, body: JSON.stringify({ error: 'Falta tu CV.' }) };
 
@@ -133,17 +139,27 @@ export const handler: Handler = async (event) => {
                 userId: verified.uid,
                 jobId,
                 companyId: job.companyId || '',
+                consent: { version: CONSENT_VERSION, acceptedAt: FieldValue.serverTimestamp() },
+            });
+            // Registro auditable aparte: se conserva (sin datos personales) como
+            // prueba aunque despues se elimine la postulacion
+            tx.set(adminDb.collection('consents').doc(), {
+                applicationId: candidateRef.path,
+                jobId,
+                companyId: job.companyId || '',
+                uid: verified.uid,
+                version: CONSENT_VERSION,
+                acceptedAt: FieldValue.serverTimestamp(),
             });
             // CV en base64 solo si la subida a Storage fallo: doc aparte para que
             // la lista del reclutador no descargue el archivo de cada postulante
             if (cvBase64) tx.set(candidateRef.collection('private').doc('cv'), { cvBase64 });
             if (!hasStored) tx.set(userRef, { demographics: { birthDate, gender, updatedAt: new Date().toISOString() } }, { merge: true });
-            // Data de mercado (Indicadores de admin): anonima, sin nombre ni contacto,
-            // edad en rango. Solo la lee el admin (firestore.rules).
-            tx.set(adminDb.collection('market_applications').doc(`${jobId}_${verified.uid}`), {
-                appliedAt: FieldValue.serverTimestamp(),
-                jobId,
-                companyId: job.companyId || '',
+            // Data de mercado (Indicadores de admin): anonima de verdad, sin nombre,
+            // contacto ni identificador del candidato, vacante o empresa; edad en
+            // rango y solo el dia. Solo la lee el admin (firestore.rules).
+            tx.set(adminDb.collection('market_applications').doc(), {
+                appliedDay: new Date().toISOString().slice(0, 10),
                 jobTitle: job.jobTitle || '',
                 area: job.area || null,
                 workMode: job.workMode || null,
