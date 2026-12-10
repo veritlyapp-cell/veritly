@@ -110,6 +110,12 @@ export const handler: Handler = async (event) => {
             const current = await stripe.subscriptions.retrieve(subscriptionId);
             const itemId = current.items.data[0]?.id;
             if (!itemId) return { statusCode: 500, headers, body: JSON.stringify({ error: 'No se pudo leer tu suscripción.' }) };
+            // Pasar de mensual a anual (o al reves) reinicia el ciclo en Stripe y
+            // cobra en el momento, aunque no haya prorrateo. No se hace desde aqui.
+            const currentInterval = current.items.data[0]?.price?.recurring?.interval;
+            if (currentInterval !== (period === 'annual' ? 'year' : 'month')) {
+                return { statusCode: 400, headers, body: JSON.stringify({ error: 'El cambio entre pago mensual y anual todavía no se puede hacer desde aquí. Elige el mismo tipo de pago que ya tienes o escríbenos desde el botón de ayuda.' }) };
+            }
             const updated = await stripe.subscriptions.update(subscriptionId, {
                 items: [{ id: itemId, price: priceId }],
                 proration_behavior: 'none',
