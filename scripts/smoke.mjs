@@ -327,6 +327,9 @@ async function checkBrowser() {
                 }
             } else if (method === 'Log.entryAdded' && params.entry.level === 'error') {
                 errors.push(`${params.entry.text} ${params.entry.url || ''}`.trim().slice(0, 200));
+            } else if (method === 'Page.javascriptDialogOpening') {
+                // Una alerta sin cerrar (ej. "Vacante no disponible") congela la pagina
+                send('Page.handleJavaScriptDialog', { accept: true }).catch(() => { });
             }
         });
         await send('Runtime.enable');
@@ -373,7 +376,7 @@ async function checkBrowser() {
             if (state.gated) problems.push('la pagina sigue oculta por el hydration gate');
             if (state.title !== 'Veritly') problems.push(`titulo "${state.title}"`);
             if (c.vacancy && (!state.text || state.text.includes('Cargando oferta'))) problems.push('la vacante no termino de cargar');
-            if (c.vacancy && /no encontrada|no existe/i.test(state.text || '')) warn(`la vacante ${JOB_ID} ya no existe: usa SMOKE_JOB_ID con una vigente`);
+            if (c.vacancy && /no encontrada|no existe|ya se cerr/i.test(state.text || '')) warn(`la vacante ${JOB_ID} ya no existe o esta cerrada: usa SMOKE_JOB_ID con una vigente`);
             return problems;
         }
     } catch (e) {
