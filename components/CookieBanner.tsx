@@ -1,9 +1,7 @@
 import { usePathname, useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { initFbPixel } from '../utils/fbPixel';
-import { initGA } from '../utils/ga';
-import { initClarity } from '../utils/clarity';
+import { loadTrackers } from '../utils/trackers';
 import { setConsent } from '../utils/cookieConsent';
 
 interface Props {
@@ -23,9 +21,7 @@ export default function CookieBanner({ onResolved }: Props) {
 
     const handleAccept = () => {
         setConsent('accepted');
-        initGA();
-        initFbPixel();
-        initClarity();
+        loadTrackers();
         onResolved();
     };
 
