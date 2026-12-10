@@ -11,6 +11,7 @@ import { checkEmailAvailability } from '../services/auth-service';
 import { trackDailyLogin, trackUserLogin } from '../utils/analytics';
 import { setUserId, trackLogin } from '../utils/ga';
 import { HYDRATION_GATE } from '../utils/hydrationGate';
+import { openRacso } from '../utils/racso';
 
 const LocalLogo = require('../assets/images/veritly3.png');
 const HeroImage = require('../assets/images/friendly_hero.png');
@@ -437,7 +438,7 @@ export default function AuthScreen() {
                   </View>
 
                   {/* PUBLICIDAD RACSO */}
-                  <TouchableOpacity style={styles.racsoCard} onPress={() => Linking.openURL('https://racso.app/ingreso')}>
+                  <TouchableOpacity style={styles.racsoCard} onPress={() => openRacso('inicio_de_sesion')}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                       <Image source={RacsoLogo} style={{ width: 22, height: 22, borderRadius: 11 }} />
                       <Text style={styles.racsoTitle}>¿Quieres preparar tu CV antes de postular?</Text>

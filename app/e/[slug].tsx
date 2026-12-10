@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Linking, Platform, SafeAreaView, ScrollView, 
 import { addDoc, collection } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { openAppPath } from '../../utils/publicLinks';
+import { openRacso } from '../../utils/racso';
 
 // Pagina de empleos publica de una empresa o reclutador (veritlyapp.com/e/{slug}).
 // Todas las cuentas tienen una, armada con el logo y los datos de su
@@ -80,8 +81,8 @@ export default function CompanyJobsPage() {
 
     const brand = data.brandColor || '#4F46E5';
 
-    const openRacso = () => {
-        // Mismo registro de clics que los botones de Racso en la vacante
+    // Mismo aviso y registro de clics que los botones de Racso en la vacante
+    const goToRacso = () => openRacso('pagina_empleos', () => {
         addDoc(collection(db, 'racso_clicks'), {
             jobId: null,
             jobTitle: null,
@@ -90,8 +91,7 @@ export default function CompanyJobsPage() {
             context: 'pagina_empleos',
             createdAt: new Date(),
         }).catch(() => {});
-        Linking.openURL('https://racso.app/ingreso');
-    };
+    });
     const jobs: any[] = data.jobs || [];
 
     return (
@@ -152,7 +152,7 @@ export default function CompanyJobsPage() {
                 {/* Freemium: invitacion a Racso (candidatos) y a Veritly (reclutadores) */}
                 {data.tier === 'free' && (
                     <>
-                        <TouchableOpacity style={styles.promoCard} onPress={openRacso}>
+                        <TouchableOpacity style={styles.promoCard} onPress={goToRacso}>
                             <Image source={require('../../assets/images/racso-logo.png')} style={styles.promoLogo} />
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.promoTitle}>¿Vas a postular? Potencia tu CV con Racso</Text>

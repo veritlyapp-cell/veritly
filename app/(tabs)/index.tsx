@@ -9,6 +9,7 @@ import AppHeader from '../../components/AppHeader';
 import { auth, db } from '../../config/firebase';
 import { getHistoryFromCloud, updateHistoryInCloud } from '../../services/storage';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { openRacso } from '../../utils/racso';
 
 // Postulacion a una vacante de Veritly, tal como la devuelve my-applications.ts
 type VeritlyApplication = {
@@ -188,7 +189,7 @@ export default function MyApplications() {
     if (url) Linking.openURL(url).catch(err => showAlert("Error", "No se pudo abrir el link"));
   };
 
-  const openRacso = () => Linking.openURL('https://racso.app/ingreso');
+  const goToRacso = () => openRacso('mis_postulaciones');
 
   const renderStatusBadge = (status: string) => {
     let color = '#94a3b8';
@@ -344,7 +345,7 @@ export default function MyApplications() {
           )}
 
           {/* PUBLICIDAD RACSO: PRACTICAR */}
-          <TouchableOpacity style={styles.racsoCard} onPress={openRacso}>
+          <TouchableOpacity style={styles.racsoCard} onPress={goToRacso}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <Image source={require('../../assets/images/racso-logo.png')} style={{ width: 22, height: 22, borderRadius: 11 }} />
               <Text style={styles.racsoTitle}>¿Quieres practicar para tu próxima entrevista?</Text>

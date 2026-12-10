@@ -3,6 +3,7 @@ import { ArrowLeft, LogOut } from 'lucide-react-native';
 import React from 'react';
 import { Alert, Image, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { auth } from '../config/firebase';
+import { openRacso } from '../utils/racso';
 
 const LocalLogo = require('../assets/images/veritly3.png');
 const RacsoLogo = require('../assets/images/racso-logo.png');
@@ -48,9 +49,7 @@ export default function AppHeader({
         }
     };
 
-    const handleOpenRacso = () => {
-        Linking.openURL('https://racso.app/ingreso');
-    };
+    const handleOpenRacso = () => openRacso('encabezado');
 
     const activeHeaderStyle = [
         styles.header,

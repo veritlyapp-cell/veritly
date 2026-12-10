@@ -10,6 +10,7 @@ import { extractTextFromPDF, generateProfileOptimization } from '../../utils/gem
 import { ref, uploadString, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { COUNTRY_NAMES, OTHER_CITY, canonicalCity, citiesFor } from '../../utils/jobLocation';
+import { AI_NOTICE } from '../../utils/consent';
 import { GENDERS, MIN_AGE, ageAt, toBirthDate } from '../../utils/demographics';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -527,6 +528,7 @@ export default function ProfileScreen() {
 
                 {/* 4. CV */}
                 <Text style={styles.sectionTitle}>HOJA DE VIDA</Text>
+                <Text style={styles.privacyHint}>{AI_NOTICE}</Text>
                 {hasFile && (
                     <TextInput
                         style={styles.cvLabelInput}

@@ -55,6 +55,7 @@ import { detectCvMimeType, rawBase64 } from '../../utils/cvSource';
 import { fetchPublicJob, getPrefetchedJob } from '../../utils/jobPrefetch';
 import { formatJobLocation, livesInOtherCity, locationNoteForAI } from '../../utils/jobLocation';
 import { AI_NOTICE, CONSENT_TEXT, CONSENT_VERSION } from '../../utils/consent';
+import { openRacso } from '../../utils/racso';
 import CircularProgress from '../../components/CircularProgress';
 import { auth, db, storage } from '../../config/firebase';
 
@@ -176,22 +177,17 @@ export default function ExternalApplication() {
     // - 'formulario_postulacion': visible junto al boton de enviar, aun no postula (antes)
     // - 'match_badge' / 'match_cta': aparecen solo despues de postular y revelar
     //   su Match Score con IA (despues)
-    const handleOpenRacso = async (context: string) => {
-        try {
-            await addDoc(collection(db, 'racso_clicks'), {
-                jobId: id as string,
-                jobTitle: job?.jobTitle || 'Desconocido',
-                companyName: companyName || 'Desconocido',
-                platform: Platform.OS,
-                context,
-                createdAt: new Date()
-            });
-        } catch (err) {
-            console.error("Error logging click to Racso:", err);
-        } finally {
-            Linking.openURL('https://racso.app/ingreso');
-        }
-    };
+    // Aviso previo y registro del clic solo si decide ir (utils/racso.ts)
+    const handleOpenRacso = (context: string) => openRacso(context, () => {
+        addDoc(collection(db, 'racso_clicks'), {
+            jobId: id as string,
+            jobTitle: job?.jobTitle || 'Desconocido',
+            companyName: companyName || 'Desconocido',
+            platform: Platform.OS,
+            context,
+            createdAt: new Date()
+        }).catch((err) => console.error("Error logging click to Racso:", err));
+    });
 
     // Sincronizar país inicial por defecto basado en los permitidos de la oferta
     useEffect(() => {
@@ -1156,7 +1152,7 @@ export default function ExternalApplication() {
                                     <Sparkles size={32} color="#f59e0b" style={{ marginBottom: 12 }} />
                                     <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 8 }}>¿Quieres saber tu Match %?</Text>
                                     <Text style={{ color: '#94a3b8', textAlign: 'center', fontSize: 14, marginBottom: 20, lineHeight: 20 }}>
-                                        Racso te ayuda a revelar tu Match Score: qué tanto encaja tu CV con este puesto antes que el reclutador te llame.
+                                        Tu Match Score, by Racso: qué tanto encaja tu CV con este puesto antes de que el reclutador te llame.
                                     </Text>
                                     
                                     <TouchableOpacity 
@@ -1173,8 +1169,8 @@ export default function ExternalApplication() {
                                             </>
                                         )}
                                     </TouchableOpacity>
-                                    <Text style={{ color: '#64748b', fontSize: 11, marginTop: 12 }}>
-                                        Análisis realizado por Racso · Incluido en tu postulación
+                                    <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 12, textAlign: 'center', lineHeight: 18 }}>
+                                        Incluido en tu postulación. Racso es del mismo grupo que Veritly. Tu CV se analiza dentro de Veritly con inteligencia artificial y no se envía a Racso. El resultado es orientativo; la decisión la toma una persona.
                                     </Text>
                                 </View>
                             ) : (
@@ -1186,7 +1182,7 @@ export default function ExternalApplication() {
                                         style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#0a0a0f', borderRadius: 100, paddingVertical: 5, paddingHorizontal: 12, marginTop: 8 }}
                                     >
                                         <Image source={require('../../assets/images/racso-logo.png')} style={{ width: 14, height: 14, borderRadius: 7, marginRight: 6 }} />
-                                        <Text style={{ fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.7)', letterSpacing: 0.4 }}>EVALUADO POR RACSO</Text>
+                                        <Text style={{ fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.7)', letterSpacing: 0.4 }}>BY RACSO</Text>
                                     </TouchableOpacity>
                                     <View style={{ backgroundColor: 'rgba(56, 189, 248, 0.1)', paddingVertical: 4, paddingHorizontal: 12, borderRadius: 20, marginTop: 8 }}>
                                         <Text style={{ color: '#38bdf8', fontSize: 12, fontWeight: 'bold' }}>{matchResult.reason || 'Excelente Potencial'}</Text>
@@ -1195,7 +1191,7 @@ export default function ExternalApplication() {
                                     <View style={{ width: '100%', height: 1, backgroundColor: '#334155', marginVertical: 20 }} />
                                     
                                     <Text style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', fontStyle: 'italic', marginBottom: 8 }}>
-                                        "Análisis generado por Racso. ¡Buen trabajo!"
+                                        Resultado orientativo, generado con inteligencia artificial. La decisión la toma una persona.
                                     </Text>
                                     {/* Permite corregir matches calculados sin leer el CV (bug anterior)
                                         o volver a calcular tras actualizar el CV. Usa 1 credito, como el primero. */}
