@@ -151,7 +151,6 @@ export default function VeritlyLandingPage() {
 
                                 <Text style={[styles.heroSubText, !isDesktop && { textAlign: 'center' }]}>Sin tarjetas de crédito. Configuración en 2 minutos.</Text>
                                 
-                                {/* Etapa temprana - mensaje honesto, sin cifras infladas */}
                                 <View style={{
                                     flexDirection: isDesktop ? 'row' : 'column',
                                     alignItems: 'center',
@@ -161,7 +160,7 @@ export default function VeritlyLandingPage() {
                                 }}>
                                     <Zap size={16} color={COLORS.accent} />
                                     <Text style={{ fontSize: 13, color: COLORS.textSecondary, fontWeight: '600', textAlign: 'center' }}>
-                                        Estamos empezando — sé de los primeros reclutadores en dejar el Excel.
+                                        Organiza tus candidatos y deja los correos y los formularios de lado.
                                     </Text>
                                 </View>
                             </View>
