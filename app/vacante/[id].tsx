@@ -1254,6 +1254,11 @@ export default function ExternalApplication() {
                         >
                             <Text style={{ color: '#4B5563', fontWeight: 'bold' }}>VER MIS POSTULACIONES</Text>
                         </TouchableOpacity>
+                        <TouchableOpacity style={{ marginTop: 16, padding: 6 }} onPress={() => router.push('/datos' as any)}>
+                            <Text style={{ color: '#6B7280', fontSize: 12, textAlign: 'center' }}>
+                                ¿Quieres que borremos tus datos? <Text style={{ color: '#4F46E5', textDecorationLine: 'underline' }}>Pide la baja aquí</Text>
+                            </Text>
+                        </TouchableOpacity>
                         <TouchableOpacity style={{ marginTop: 24, padding: 10 }} onPress={() => setStep('offer')}>
                             <Text style={{ color: '#6B7280', fontSize: 13, textDecorationLine: 'underline' }}>Volver a ver la descripción del puesto</Text>
                         </TouchableOpacity>

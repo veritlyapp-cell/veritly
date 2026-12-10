@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { collection, doc, getDoc, getDocs, query, where, orderBy, setDoc, serverTimestamp, increment, writeBatch, deleteDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where, orderBy, setDoc, serverTimestamp, increment, writeBatch } from 'firebase/firestore';
 import { 
     ArrowLeft, Bell, Mail, MessageSquare, Sparkles, Upload, X, FileText, Table,
     Download, Info, LayoutTemplate, List, CheckCircle2, Trash2, 
@@ -50,6 +50,7 @@ import { analyzeCandidateForCompany, analyzeExcelRowForCompany, analyzeScrapedPr
 import { formatKillerAnswer, getActiveKillerQuestions, passesKillerQuestion } from '../../../utils/killerQuestions';
 import { locationNoteForAI } from '../../../utils/jobLocation';
 import { sanitizeWordHtml } from '../../../utils/sanitizeHtml';
+import { deleteCandidates } from '../../../utils/dataDeletion';
 
 const TooltipWrapper = Platform.OS === 'web' 
   ? ({ title, children, style }: any) => <div title={title} style={{ display: 'flex', flexDirection: 'column', ...style }}>{children}</div>
@@ -613,12 +614,7 @@ export default function JobDetailScreen() {
         const executeBulkDelete = async () => {
             setLoading(true);
             try {
-                const batch = writeBatch(db);
-                selectedIds.forEach(cid => {
-                    const docRef = doc(db, 'jobs', id as string, 'candidates', cid);
-                    batch.delete(docRef);
-                });
-                await batch.commit();
+                await deleteCandidates(id as string, selectedIds);
                 setCandidates(prev => (prev || []).filter(c => !selectedIds.includes(c.id)));
                 setSelectedIds([]);
                 setIsSelectionMode(false);
@@ -663,13 +659,7 @@ export default function JobDetailScreen() {
                         try {
                             const q = query(collection(db, 'jobs', id as string, 'candidates'));
                             const snap = await getDocs(q);
-                            const batch = writeBatch(db);
-                            
-                            snap.docs.forEach((docSnap) => {
-                                batch.delete(docSnap.ref);
-                            });
-                            
-                            await batch.commit();
+                            await deleteCandidates(id as string, snap.docs.map((d) => d.id));
                             setCandidates([]);
                             showAlert("Éxito", "El pipeline ha sido vaciado completamente.");
                         } catch (err) {
@@ -855,8 +845,8 @@ export default function JobDetailScreen() {
         const executeDelete = async () => {
             setLoading(true);
             try {
-                const docRef = doc(db, 'jobs', id as string, 'candidates', candidateId);
-                await deleteDoc(docRef);
+                // Borra tambien el CV, el analisis y las respuestas (servidor)
+                await deleteCandidates(id as string, [candidateId]);
                 setCandidates(prev => (prev || []).filter(c => c.id !== candidateId));
                 showAlert("Éxito", "Candidato eliminado permanentemente.");
             } catch (err) {

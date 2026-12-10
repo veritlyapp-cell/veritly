@@ -1,9 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { setStringAsync } from 'expo-clipboard';
-import { addDoc, collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, increment, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getCountFromServer, getDoc, getDocs, increment, query, updateDoc, where } from 'firebase/firestore';
 import { Briefcase, LogOut, Pencil, Plus, Trash2, Activity, Zap, TrendingUp, CreditCard, Link as LinkIcon, Power, Linkedin, QrCode, RotateCw, UserCog, CopyPlus, MoreHorizontal, Share2, Users } from 'lucide-react-native';
 import ShareJobModal from '../../../components/ShareJobModal';
 import { jobLinkUrl } from '../../../utils/publicLinks';
+import { deleteJobWithData } from '../../../utils/dataDeletion';
 import { formatJobLocation } from '../../../utils/jobLocation';
 import { JOB_ACTIVE_DAYS, daysUntilExpiry, isJobExpired, jobExpiresAt } from '../../../utils/jobExpiry';
 import { activeLimitMessage, getActiveJobsUsage, isJobActive } from '../../../utils/activeJobs';
@@ -272,7 +273,8 @@ export default function CompanyJobs() {
 
     const deleteJobLogic = async (jobId: string) => {
         try {
-            await deleteDoc(doc(db, 'jobs', jobId));
+            // Borra la vacante con sus candidatos y CVs (servidor)
+            await deleteJobWithData(jobId);
             setJobs(prev => prev.filter(j => j.id !== jobId));
             if (Platform.OS !== 'web') Alert.alert("Eliminado", "El puesto ha sido eliminado.");
         } catch (e: any) {
@@ -283,13 +285,13 @@ export default function CompanyJobs() {
 
     const handleDeleteJob = (jobId: string, jobTitle: string) => {
         if (Platform.OS === 'web') {
-            if (window.confirm(`¿Estás seguro de eliminar "${jobTitle}"?`)) {
+            if (window.confirm(`¿Eliminar "${jobTitle}"?\n\nSe borran también sus candidatos y sus CVs. No se puede deshacer.`)) {
                 deleteJobLogic(jobId);
             }
         } else {
             Alert.alert(
                 "Eliminar Puesto",
-                `¿Estás seguro de que quieres eliminar "${jobTitle}"? Esta acción no se puede deshacer.`,
+                `¿Eliminar "${jobTitle}"? Se borran también sus candidatos y sus CVs. No se puede deshacer.`,
                 [
                     { text: "Cancelar", style: "cancel" },
                     {

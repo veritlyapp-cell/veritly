@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, FlatList, RefreshControl, SafeAreaView, Scrol
 import { auth, db } from '../../../config/firebase';
 import { CompanyProfile } from '../../../services/auth-service';
 import { sendPasswordResetEmail } from 'firebase/auth';
+import { deleteCompanyWithData } from '../../../utils/dataDeletion';
 
 const COLORS = {
     background: '#F9FAFB',
@@ -476,22 +477,8 @@ export default function EmpresaAdminDashboard() {
 
         setLoading(true);
         try {
-            // 1. Delete company document in users_empresas and companies
-            await deleteDoc(doc(db, 'users_empresas', companyId));
-            await deleteDoc(doc(db, 'companies', companyId)).catch(() => {});
-
-            // 2. Find and delete jobs of this company
-            const jobsQuery = query(collection(db, 'jobs'), where('companyId', '==', companyId));
-            const jobsSnap = await getDocs(jobsQuery);
-            for (const jobDoc of jobsSnap.docs) {
-                // Delete candidates first
-                const candidatesSnap = await getDocs(collection(db, 'jobs', jobDoc.id, 'candidates'));
-                for (const candDoc of candidatesSnap.docs) {
-                    await deleteDoc(doc(db, 'jobs', jobDoc.id, 'candidates', candDoc.id));
-                }
-                // Delete job
-                await deleteDoc(doc(db, 'jobs', jobDoc.id));
-            }
+            // Vacantes, candidatos, CVs y la cuenta de empresa (servidor)
+            await deleteCompanyWithData(companyId);
 
             Alert.alert("Éxito", `La cuenta de ${email} y todos sus datos han sido eliminados.`);
             fetchData();

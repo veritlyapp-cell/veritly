@@ -20,7 +20,7 @@ const RESERVED_SLUGS = new Set([
     'empresa', 'empresas', 'candidato', 'candidatos', 'dashboard', 'panel', 'perfil', 'profile', 'config',
     'configuracion', 'veritly', 'vjobs', 'racso', 'blog', 'www', 'mail', 'static', 'assets', 'encuesta', 'e', 'v', 'c',
     // Rutas en la raiz de la app (tienen prioridad sobre vjobs.app/{slug})
-    'explore', 'analytics', 'landing', 'modal', 'index', 'not-found',
+    'explore', 'analytics', 'landing', 'modal', 'index', 'not-found', 'datos',
 ]);
 
 // Los nombres de la marca solo los puede usar la cuenta de Veritly (mismo

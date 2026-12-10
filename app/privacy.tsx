@@ -20,7 +20,7 @@ export default function PrivacyScreen() {
 
             <ScrollView contentContainerStyle={styles.content}>
                 <Text style={styles.title}>Política de Privacidad - Veritly</Text>
-                <Text style={styles.date}>Última actualización: 11 de octubre de 2026</Text>
+                <Text style={styles.date}>Última actualización: 10 de diciembre de 2026</Text>
 
                 <View style={styles.section}>
                     <Text style={styles.text}>
@@ -35,7 +35,7 @@ export default function PrivacyScreen() {
                         {'\n'}• <Text style={{ fontWeight: 'bold' }}>Fecha de nacimiento y género (Candidatos):</Text> los pedimos una sola vez para confirmar que eres mayor de 18 años y para elaborar estadísticas anónimas y agregadas del mercado laboral (por ejemplo, rangos de edad o expectativas salariales por país), que podemos publicar sin identificar a ninguna persona. Estos datos no se muestran a los Reclutadores ni se usan para evaluarte o filtrarte: Veritly no filtra candidatos por edad ni por género.
                         {'\n'}• <Text style={{ fontWeight: 'bold' }}>Si eres Reclutador/Empresa:</Text> nombre, correo, teléfono, nombre de la empresa, RUC o DNI (cuando lo proporcionas), y datos de facturación de tu suscripción.
                         {'\n'}• <Text style={{ fontWeight: 'bold' }}>Datos de candidatos que un Reclutador carga a la plataforma:</Text> cuando un Reclutador sube CVs manualmente, importa una base de datos en Excel, o usa nuestra extensión de navegador para capturar perfiles públicos de LinkedIn, esa información (nombre, experiencia, habilidades, contacto) también queda registrada en Veritly bajo la cuenta de ese Reclutador.
-                        {'\n'}• <Text style={{ fontWeight: 'bold' }}>Datos automáticos de navegación:</Text> usamos Google Analytics, Meta Pixel (para medir el resultado de nuestra publicidad en Facebook/Instagram), Microsoft Clarity (que puede grabar cómo interactúas con la página, sin capturar contraseñas ni campos sensibles) y Sentry (para detectar errores técnicos). Estas herramientas usan cookies o tecnologías similares.
+                        {'\n'}• <Text style={{ fontWeight: 'bold' }}>Datos automáticos de navegación:</Text> usamos Google Analytics, Meta Pixel (para medir el resultado de nuestra publicidad en Facebook/Instagram), Microsoft Clarity (que puede grabar cómo interactúas con la página, sin capturar contraseñas ni campos sensibles) y Sentry (para detectar errores técnicos). Estas herramientas usan cookies o tecnologías similares. Google Analytics, Meta Pixel y Microsoft Clarity solo se ejecutan en nuestro sitio comercial y en el panel de reclutadores, si aceptas las cookies: no en las páginas de vacantes ni de postulación, ni donde un candidato ve o sube su CV.
                     </Text>
                 </View>
 
@@ -63,7 +63,7 @@ export default function PrivacyScreen() {
                         No vendemos tus datos personales. Los compartimos únicamente con:
                         {'\n\n'}• <Text style={{ fontWeight: 'bold' }}>El Reclutador/Empresa</Text> de cada vacante a la que postulas (o cuyo CV subió a la plataforma) — es quien decide a quién contactar o contratar.
                         {'\n'}• <Text style={{ fontWeight: 'bold' }}>Proveedores de infraestructura y servicios</Text> que procesan datos en nuestro nombre: Google Cloud/Firebase (hosting, base de datos, almacenamiento de archivos, autenticación), Google Gemini (análisis de IA), Stripe (procesamiento de pagos — Veritly nunca ve ni almacena el número completo de tu tarjeta), nuestro proveedor de envío de correo, y las herramientas de analítica y monitoreo listadas en la sección 1.
-                        {'\n'}• <Text style={{ fontWeight: 'bold' }}>Racso</Text>, nuestro partner de coaching de carrera: si decides usar Racso desde un enlace dentro de Veritly, tu interacción con ese enlace queda registrada, pero no le transferimos automáticamente tu CV ni tus datos — el registro en Racso es una decisión tuya, directamente con ellos, sujeta a sus propios términos.
+                        {'\n'}• <Text style={{ fontWeight: 'bold' }}>Racso</Text>, una aplicación para candidatos del mismo grupo (Relié Labs LLC): si decides usar Racso desde un enlace dentro de Veritly, ese clic queda registrado sin identificarte, y no le enviamos tu CV ni tus datos. El registro en Racso es una decisión tuya, sujeta a sus propios términos y política de privacidad.
                         {'\n'}• Autoridades, cuando la ley lo exija.
                     </Text>
                 </View>
@@ -85,7 +85,7 @@ export default function PrivacyScreen() {
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>7. Tus derechos</Text>
                     <Text style={styles.text}>
-                        Puedes solicitar en cualquier momento: acceder a los datos que tenemos sobre ti, corregirlos, o pedir que los eliminemos de nuestros registros (incluyendo tu CV). Para ejercer estos derechos, escríbenos a <Text style={{ fontWeight: 'bold' }}>hola@veritlyapp.com</Text>. Responderemos en un plazo razonable conforme a la normativa aplicable.
+                        Puedes solicitar en cualquier momento: acceder a los datos que tenemos sobre ti, corregirlos, o pedir que los eliminemos de nuestros registros (incluyendo tu CV). Para ejercer estos derechos, escríbenos a <Text style={{ fontWeight: 'bold' }}>hola@veritlyapp.com</Text>. Responderemos en un plazo razonable conforme a la normativa aplicable. También puedes enviar tu solicitud desde <Text style={{ fontWeight: 'bold', color: '#4F46E5' }} onPress={() => router.push('/datos' as any)}>veritlyapp.com/datos</Text>.
                     </Text>
                 </View>
 

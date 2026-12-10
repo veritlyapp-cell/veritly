@@ -165,6 +165,16 @@ export default function CompanyDrawerLayout() {
                 />
 
                 <Drawer.Screen
+                    name="solicitudes"
+                    options={{
+                        drawerLabel: "Solicitudes de datos",
+                        title: "Solicitudes de datos",
+                        drawerIcon: ({ color, size }) => <ShieldCheck color={color} size={size} />,
+                        drawerItemStyle: { display: (auth.currentUser?.email === 'oscar@veritlyapp.com') ? 'flex' : 'none' }
+                    }}
+                />
+
+                <Drawer.Screen
                     name="admin"
                     options={{
                         drawerLabel: "Admin B2B",
