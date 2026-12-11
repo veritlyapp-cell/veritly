@@ -208,8 +208,8 @@ export async function createCompanyUser(
                 planId: 'beta_free',
                 plan: 'beta_free',
                 aiAnalysisLimit: 100,
-                internalVacanciesLimit: 5,
-                publicVacanciesLimit: 5,
+                internalVacanciesLimit: 3,
+                publicVacanciesLimit: 3,
                 killerQuestionsLimit: 3,
                 candidatesAnalyzed: 0,
                 status: 'active'

@@ -19,7 +19,7 @@ export async function planSubscriptionFields(planId: string) {
         planId,
         plan: plan?.name || planId,
         aiAnalysisLimit: plan?.aiAnalysisLimit || 200,
-        internalVacanciesLimit: plan?.internalVacanciesLimit || 5,
+        internalVacanciesLimit: plan?.internalVacanciesLimit || 3,
         publicVacanciesLimit: plan?.publicVacanciesLimit || 3,
         killerQuestionsLimit: plan?.killerQuestionsLimit || 2,
     };

@@ -244,8 +244,8 @@ export default function CompanyDashboard() {
                         const planData = planSnap.docs[0].data();
                         setUserSubscription({
                             ...baseSubscription,
-                            internalVacanciesLimit: planData.internalVacanciesLimit ?? baseSubscription.internalVacanciesLimit,
-                            publicVacanciesLimit: planData.publicVacanciesLimit ?? baseSubscription.publicVacanciesLimit,
+                            internalVacanciesLimit: baseSubscription.internalVacanciesLimit ?? planData.internalVacanciesLimit,
+                            publicVacanciesLimit: baseSubscription.publicVacanciesLimit ?? planData.publicVacanciesLimit,
                             killerQuestionsLimit: planData.killerQuestionsLimit ?? baseSubscription.killerQuestionsLimit,
                             aiAnalysisLimit: planData.aiAnalysisLimit ?? baseSubscription.aiAnalysisLimit,
                             planName: planData.name || baseSubscription.planName

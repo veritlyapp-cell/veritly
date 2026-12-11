@@ -186,8 +186,8 @@ export default function CreateJob() {
                             const planData = planSnap.docs[0].data();
                             subscription = {
                                 ...subscription,
-                                internalVacanciesLimit: planData.internalVacanciesLimit ?? subscription.internalVacanciesLimit,
-                                publicVacanciesLimit: planData.publicVacanciesLimit ?? subscription.publicVacanciesLimit,
+                                internalVacanciesLimit: subscription.internalVacanciesLimit ?? planData.internalVacanciesLimit,
+                                publicVacanciesLimit: subscription.publicVacanciesLimit ?? planData.publicVacanciesLimit,
                                 killerQuestionsLimit: planData.killerQuestionsLimit ?? subscription.killerQuestionsLimit,
                                 aiAnalysisLimit: planData.aiAnalysisLimit ?? subscription.aiAnalysisLimit
                             };
