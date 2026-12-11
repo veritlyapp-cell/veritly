@@ -31,14 +31,17 @@ import {
     X,
     ChevronDown,
     DollarSign,
-    RotateCw
+    RotateCw,
+    Download
 } from 'lucide-react-native';
 import { collection, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { auth, db } from '../../../config/firebase';
 import { getEffectiveCompanyId } from '../../../services/auth-service';
 import { getMaxReasonableSalary } from '../../../utils/salaryRange';
 import { isJobActive } from '../../../utils/activeJobs';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useHasPaidPlan } from '../../../hooks/useHasPaidPlan';
+import { downloadExcel, printPdf, ReportTable } from '../../../utils/indicatorsExport';
 
 const TooltipWrapper = Platform.OS === 'web' 
   ? ({ title, children, style }: any) => <div title={title} style={{ display: 'flex', flexDirection: 'column', ...style }}>{children}</div>
@@ -122,6 +125,9 @@ function parseDate(s: string): Date | null {
 
 // ============ COMPONENT ============
 export default function IndicadoresDashboard() {
+    // Indicadores (y su exportacion) es de los planes de pago
+    const hasPaidPlan = useHasPaidPlan();
+    const router = useRouter();
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [updatingDates, setUpdatingDates] = useState(false);
@@ -427,6 +433,64 @@ export default function IndicadoresDashboard() {
         return { avgSalary: avg };
     }, [filteredCandidates]);
 
+    // ===== EXPORTAR (lo mismo que se ve en pantalla, con los filtros puestos) =====
+    const buildReport = (): ReportTable[] => {
+        const currencyByJob: Record<string, string> = {};
+        filteredCandidates.forEach(c => { currencyByJob[c.jobId] = c.jobCurrency || ''; });
+        const currencies = new Set(filteredCandidates.filter(c => c.salaryExpectation > 0).map(c => c.jobCurrency));
+        const count = (status: string) => metrics.globalStatusCounts[status] || 0;
+
+        const summary: (string | number)[][] = [
+            ['Generado', new Date().toLocaleString('es-PE')],
+            ['Filtro: vacante', selectedJobId === 'all' ? 'Todas' : (allJobs.find(j => j.id === selectedJobId)?.jobTitle || '')],
+            ['Filtro: estado', statusFilter === 'all' ? 'Todas' : statusFilter === 'active' ? 'Activas' : 'Inactivas'],
+            ['Filtro: desde', dateFrom || 'Sin límite'],
+            ['Filtro: hasta', dateTo || 'Sin límite'],
+            ['Vacantes', metrics.totalJobs],
+            ['Candidatos', metrics.totalCandidates],
+            ['Match promedio (%)', metrics.avgMatchScore],
+            ['Tasa de conversión (%)', metrics.conversionRate],
+            ['Contratados', count('hired')],
+            ['En entrevista', count('interview')],
+            ['Con oferta', count('offer')],
+            ['Descartados', count('rejected') + count('rejected_salary')],
+        ];
+        // Un promedio que mezcla monedas no significa nada: solo si hay una sola
+        if (currencies.size === 1) summary.push([`Pretensión promedio (${[...currencies][0]})`, globalMetrics.avgSalary]);
+        if (metrics.topCandidateName) summary.push(['Mejor candidato', `${metrics.topCandidateName} (${metrics.topCandidateScore}%)`]);
+
+        return [
+            { title: 'Resumen', header: ['Indicador', 'Valor'], rows: summary },
+            { title: 'Embudo de pipeline', header: ['Etapa', 'Candidatos'], rows: PIPELINE_STATUSES.map(st => [STATUS_LABELS[st] || st, count(st)]) },
+            { title: 'Motivos de rechazo', header: ['Motivo', 'Candidatos'], rows: metrics.rejectionReasons.map(r => [r.reason, r.count]) },
+            {
+                title: 'Fuentes', header: ['Fuente', 'Candidatos'],
+                rows: [['LinkedIn Sourcing', metrics.linkedinSourced], ['CVs Subidos', metrics.cvUploaded], ['Portal Externo', metrics.externalApplicants], ['Excel Import', metrics.excelImported]],
+            },
+            {
+                title: 'Detalle por vacante',
+                header: ['Vacante', 'Estado', 'Candidatos', 'Match prom. (%)', 'Top (%)', 'Contratados', 'Rechazados', 'Moneda', 'Presupuesto', 'Pretensión prom.', 'Pretensión mín.', 'Pretensión máx.'],
+                rows: metrics.jobMetrics.map(j => [
+                    j.jobTitle, j.jobStatus === 'Closed' ? 'Inactiva' : 'Activa', j.totalCandidates, j.avgMatchScore, j.topScore, j.hiredCount, j.rejectedCount,
+                    currencyByJob[j.jobId] || '', j.salaryBudget || '', j.avgSalaryExpectation || '', j.minSalaryExpectation || '', j.maxSalaryExpectation || '',
+                ]),
+            },
+        ];
+    };
+
+    const handleExportExcel = async () => {
+        try {
+            await downloadExcel(buildReport());
+        } catch (e) {
+            console.error('No se pudo exportar a Excel:', e);
+            window.alert('No se pudo generar el Excel. Inténtalo de nuevo.');
+        }
+    };
+
+    const handleExportPdf = () => {
+        if (!printPdf(buildReport())) window.alert('Tu navegador bloqueó la ventana del reporte. Permite las ventanas emergentes para veritlyapp.com.');
+    };
+
     // ===== SYNC DATES =====
     const handleSyncDates = async () => {
         if (!auth.currentUser) return;
@@ -473,8 +537,27 @@ export default function IndicadoresDashboard() {
         .filter(j => statusFilter === 'all' || (statusFilter === 'active') === (j.status !== 'Closed'))
         .sort((a, b) => a.jobTitle.localeCompare(b.jobTitle));
 
+    // ===== SOLO PLANES DE PAGO =====
+    if (hasPaidPlan === false) {
+        return (
+            <View style={styles.centered}>
+                <BarChart3 color="#4F46E5" size={40} />
+                <Text style={[styles.title, { marginTop: 16, textAlign: 'center' }]}>Indicadores</Text>
+                <Text style={[styles.subtitle, { textAlign: 'center', maxWidth: 420, paddingHorizontal: 20 }]}>
+                    Disponible en los planes de pago: embudo de tu proceso, motivos de rechazo, fuentes de candidatos y descarga en Excel o PDF.
+                </Text>
+                <TouchableOpacity
+                    style={{ marginTop: 20, backgroundColor: '#4F46E5', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 10 }}
+                    onPress={() => router.push('/empresa/dashboard/pricing')}
+                >
+                    <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Ver planes</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    }
+
     // ===== LOADING =====
-    if (loading && !refreshing) {
+    if (hasPaidPlan === null || (loading && !refreshing)) {
         return (
             <View style={styles.centered}>
                 <ActivityIndicator size="large" color="#4F46E5" />
@@ -501,12 +584,28 @@ export default function IndicadoresDashboard() {
             >
                 {renderWebRefreshIndicator()}
                 {/* Header */}
-                <View style={styles.header}>
-                    <View style={{ flex: 1 }}>
+                <View style={[styles.header, { flexWrap: 'wrap', rowGap: 10 }]}>
+                    <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 220 }}>
                         <Text style={styles.title}>Indicadores</Text>
                         <Text style={styles.subtitle}>Métricas de tu proceso de reclutamiento</Text>
                     </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        {Platform.OS === 'web' && (
+                            <>
+                                <TooltipWrapper title="Descargar en Excel">
+                                    <TouchableOpacity style={styles.filterToggle} onPress={handleExportExcel} accessibilityLabel="Descargar en Excel">
+                                        <Download color="#4F46E5" size={16} />
+                                        <Text style={[styles.filterToggleText, { color: '#4F46E5' }]}>Excel</Text>
+                                    </TouchableOpacity>
+                                </TooltipWrapper>
+                                <TooltipWrapper title="Descargar en PDF">
+                                    <TouchableOpacity style={styles.filterToggle} onPress={handleExportPdf} accessibilityLabel="Descargar en PDF">
+                                        <Download color="#4F46E5" size={16} />
+                                        <Text style={[styles.filterToggleText, { color: '#4F46E5' }]}>PDF</Text>
+                                    </TouchableOpacity>
+                                </TooltipWrapper>
+                            </>
+                        )}
                         <TooltipWrapper title="Actualizar Datos">
                             <TouchableOpacity 
                                 style={styles.headerRefreshBtn} 
