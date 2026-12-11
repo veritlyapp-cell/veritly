@@ -175,9 +175,9 @@ export default function VeritlyCompanyLandingPage() {
                     </View>
                 </View>
 
-                {/* ETAPA TEMPRANA - mensaje honesto, sin cifras infladas */}
+                {/* Resumen de producto, sin cifras de clientes ni de uso */}
                 <View style={styles.proofSection}>
-                    <Text style={styles.proofTitle}>Estamos empezando</Text>
+                    <Text style={styles.proofTitle}>Organiza tus candidatos en un solo lugar</Text>
                     <View style={styles.metricsContainer}>
                         <View style={styles.metricCard}>
                             <Text style={styles.metricNumber}>IA</Text>
